@@ -24,6 +24,9 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC2034,SC2154
 usage_description="
 Runs a search in the Spotify App on Mac using Applescript
+
+Detects if the Spotify app isn't open and if not,
+opens it and then waits for up to 15 secs the app to become ready
 "
 
 # used by usage() in lib/utils.sh
@@ -40,10 +43,18 @@ query="$*"
 
 query="${query//\"/\\\"}"
 
-timestamp "Telling Spotify app to search for: $query"
+app="Spotify"
 
+if ! pgrep -x "$app" >/dev/null; then
+    timestamp "Starting '$app' app since it isn't already running..."
+    open -a "$app"
+    timestamp "Waiting for 10 seconds for $app app to initialize before sending keystrokes"
+    sleep 10
+fi
+
+timestamp "Telling Spotify app to search for: $query"
 osascript \
-        -e 'tell application "Spotify" to activate' \
+        -e "tell application \"$app\" to activate" \
         -e 'tell application "System Events" to keystroke "l" using {command down}' \
         -e 'delay 0.2' \
         -e "tell application \"System Events\" to keystroke \"$query\" & return"
