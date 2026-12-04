@@ -51,6 +51,13 @@ If the playlist name has changed Detects the playlist file is committed to Git, 
 to rename the corresponding playlist, spotify and description files to match the current name and then restore the
 changes on top of the rename so you can then git diff to see what has changed if anything aside from the rename itself
 
+If SPOTIFY_PLAYLIST_ENABLE_PATH_MAPPINGS is set to any non-blank value, checks for a .path_mappings.txt to download
+playlists to given sub directories to organize them.
+This is a workaround to the Spotify API not exposing the folder structure for me to mimic in downloads.
+Accepts regexes to reduce the config. See HariSekhon/Spotify-Playlists repo's .path_mappings.txt file for the real
+life example of me using this
+
+
 $usage_playlist_help
 
 $usage_auth_help
@@ -221,13 +228,18 @@ export -f get_path_mapping_subdir
 
 apply_path_mapping(){
     local playlist_name="$1"
+    # default: no sub directory mapping
+    backup_dir="$backup_dir_base"
+    backup_dir_spotify="$backup_dir_spotify_base"
+    # subdirectory mapping will be an unnecessary performance expense for a less advanced user,
+    # so don't enable it for other users unless they have specifically requested it
+    if is_blank "${SPOTIFY_PLAYLIST_ENABLE_PATH_MAPPINGS:-}"; then
+        return 0
+    fi
     path_mapping_subdir="$(get_path_mapping_subdir "$playlist_name")"
     if [ -n "$path_mapping_subdir" ] && [ "$path_mapping_subdir" != "." ]; then
         backup_dir="$backup_dir_base/$path_mapping_subdir"
         backup_dir_spotify="$backup_dir_base/spotify/$path_mapping_subdir"
-    else
-        backup_dir="$backup_dir_base"
-        backup_dir_spotify="$backup_dir_spotify_base"
     fi
     mkdir -vp "$backup_dir"
     mkdir -vp "$backup_dir_spotify"

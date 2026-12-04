@@ -23,14 +23,14 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-sends a Transmission RPC request after first generating or reusing a session ID via transmission_session_id.sh
+Sends a Transmission RPC request after first generating or reusing a session ID via transmission_session_id.sh
 
 The first arg must be a complete JSON payload request
 
-Environment variables:
+Uses adjacent scripts;
 
-    TRANSMISSION_HOST (default: http://localhost:9091)
-    TRANSMISSION_RPC_URL (default: \$TRANSMISSION_URL/transmission/rpc)
+    tranmission_session_id.sh
+    transmission_rpc_auth.sh - see --help for Transmission URL and credentials environment variables
 "
 
 # used by usage() in lib/utils.sh
@@ -47,16 +47,6 @@ if ! is_json "$json_payload"; then
     usage "Invalid payload given, must be valid JSON"
 fi
 
-export TRANSMISSION_URL="${TRANSMISSION_URL:-http://localhost:9091}"
-export TRANSMISSION_RPC_URL="${TRANSMISSION_RPC_URL:-$TRANSMISSION_URL/transmission/rpc}"
-
 session_id="$("$srcdir/transmission_session_id.sh")"
 
-log "Transmission URL: $TRANSMISSION_URL"
-log "Transmission RPC URL: $TRANSMISSION_RPC_URL"
-log "Sending Transmission RPC payload: $json_payload"
-command curl -sSf \
-             -H "Content-Type: application/json" \
-             -H "X-Transmission-Session-Id: $session_id" \
-             -d "$json_payload" \
-             "$TRANSMISSION_RPC_URL"
+"$srcdir/transmission_rpc_auth.sh" "$json_payload" -H "X-Transmission-Session-Id: $session_id"
