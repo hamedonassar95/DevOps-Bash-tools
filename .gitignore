@@ -56,6 +56,7 @@
 *.mp4
 *.mpeg
 *.mpg
+*.nocommit
 *.o
 *.orig
 *.out
@@ -80,6 +81,9 @@
 .activator/
 .adobe
 .agent.env
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.v4/
 .aliaslists
 .android/
 .anyconnect

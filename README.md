@@ -2,6 +2,8 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/harisekhon/devops-bash-tools?logo=github)](https://github.com/HariSekhon/DevOps-Bash-tools/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/harisekhon/devops-bash-tools?logo=github)](https://github.com/HariSekhon/DevOps-Bash-tools/network)
+[![GitHub Percentile](https://img.shields.io/badge/GitHub%20Percentile-Top%201%25-green?logo=github&logoColor=white)](https://github.com/HariSekhon)
+![Repo Percentile](https://img.shields.io/badge/Repo%20Percentile-Top%201%25-green?logo=github&logoColor=white)
 [![LineCount](https://sloc.xyz/github/HariSekhon/DevOps-Bash-tools/?badge-bg-color=2081C2)](https://github.com/boyter/scc/)
 [![Cocomo](https://sloc.xyz/github/HariSekhon/DevOps-Bash-tools/?badge-bg-color=2081C2&category=cocomo)](https://github.com/boyter/scc/)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/HariSekhon/DevOps-Bash-tools/blob/master/LICENSE)
@@ -244,7 +246,7 @@ export DEBUG=1
   - Azure DevOps Pipelines, GitHub Actions Workflows, GitLab CI, BitBucket Pipelines, AppVeyor, BuildKite, Travis CI, Circle CI, Codefresh, CodeShip, Drone.io, Semaphore CI, Shippable ...
   - Terraform Cloud, Octopus Deploy
   - Checkov / Bridgecrew Cloud
-- [AI & IPaaS](#ai--ipaas) - OpenAI (ChatGPT), Make.com
+- [AI & IPaaS](#ai--ipaas) - OpenAI (ChatGPT), Ollama, Make.com
 - [Internet Services](#internet-services) - Google Maps, Cloudflare, DataDog, Digital Ocean, Kong API Gateway, GitGuardian, Jira, NGrok, Traefik, Pingdom, Wordpress and various pastebins and file upload sites
 - [Java](#java) - Java utilies to debug running Java programs or decompile Java JAR code for deeper debugging
 - [Python](#python) - Python utilities & library management
@@ -1428,6 +1430,9 @@ See also [Knowledge Base notes for CI/CD](https://github.com/HariSekhon/Knowledg
 `ai/` and `ipaas/` directories:
 
 - `openai_api.sh` - queries the [OpenAI](https://openai.com/) (ChatGPT) API with authentication
+- `ollama_api.sh - queries the [Ollama](https://ollama.com/) API and pretty prints the JSON response
+- `ollama_prompt.sh` - submits a prompt to Ollama API without having to specify model or JSON boilerplate. Can use an environment variable for the model or just infer the first model available
+- `ollama_time_models.sh` - submits the same given prompt against all installed Ollama models in serial using the Ollama API and returns each model's timings in a columnar table to compare their performance, sorted by total time ascending and with breakdowns of input/outputs token totals and tokens per second
 - `make_api.sh` - queries the [Make.com](https://www.make.com) API with authentication
 
 ### Internet Services
