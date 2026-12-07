@@ -147,6 +147,7 @@ gtop
 hadolint
 haproxy
 helm
+hermes-agent  # AI
 hexyl  # hex command line viewer - https://github.com/sharkdp/hexyl
 htop
 httping  # ping-like tool for HTTP requests
@@ -231,6 +232,7 @@ nss
 #oniguruma  # regex library
 #openjpeg
 openai-whisper
+opencode  # AI
 #osxfuse  # required to be installed before 'ext4fuse' package
 p7zip
 packer-completion
