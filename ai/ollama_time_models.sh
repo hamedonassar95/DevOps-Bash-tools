@@ -22,9 +22,15 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Submits the same given prompt against all installed Ollama models in serial using the Ollama API
+Submits the same given prompt and/or files against installed Ollama models in serial using the Ollama API
 and returns each model's timings in a columnar table to compare their performance, sorted by
 total time ascending and with breakdowns of input/outputs token totals and tokens per second
+
+Environment Variables:
+
+    OLLAMA_AI_MODELS   Uses this space separated list of models instead of all detected models
+                       This is different from the official Ollama env var OLLAMA_MODELS
+                       which is to the models storage path so we cannot use that
 
 Uses adajacent script:
 
@@ -33,22 +39,37 @@ Uses adajacent script:
 
 # used by usage() in lib/utils.sh
 # shellcheck disable=SC2034
-usage_args="<prompt>"
+usage_args="<prompt_or_files>"
 
 help_usage "$@"
 
 num_args 1 "$@"
 
-prompt="$1"
+prompt=""
 
-models="$("$srcdir/ollama_api.sh" tags | jq -r '.models[].model')"
+for arg; do
+    if [ -f "$arg" ]; then
+        timestamp "Reading file contents into prompt: $arg"
+        prompt+="$(cat "$arg") "
+    else
+        prompt+="$arg "
+    fi
+done
 
-num_models="$(echo "$models" | wc -l | sed 's/[[:space:]]//g')"
+models="${OLLAMA_AI_MODELS:-$("$srcdir/ollama_api.sh" tags | jq -r '.models[].model')}"
+
+models="$(tr '[:space:]' '\n' <<< "$models")"
+
+num_models="$(
+    sed '/^[[:space:]]*$/d' <<< "$models" |
+    wc -l |
+    sed 's/[[:space:]]//g'
+)"
 
 timestamp "Testing $num_models models"
 
 {
-    tr ' ' '\t' <<< 'Model Output_Tokens Output_Tokens/sec Input_Tokens Input_Tokens/sec Total_Seconds Load_Seconds'
+    tr ' ' '\t' <<< 'Model Input_Tokens Output_Tokens Input_Tokens/sec Output_Tokens/sec Total_Seconds Load_Seconds'
 
     while read -r model; do
         is_blank "$model" && continue
@@ -56,17 +77,17 @@ timestamp "Testing $num_models models"
         timestamp "Testing model: $model"
 
         "$srcdir/ollama_prompt.sh" "$model" "$prompt" |
-            jq -r '[
-                .model,
-                .eval_count,
-                (.eval_count / .eval_duration * 1000000000),
-                .prompt_eval_count,
-                (.prompt_eval_count / .prompt_eval_duration * 1000000000),
-                (.total_duration / 1000000000),
-                (.load_duration / 1000000000)
-            ] | @tsv'
+        jq -r '[
+            .model,
+            .prompt_eval_count,
+            .eval_count,
+            (.prompt_eval_count / .prompt_eval_duration * 1000000000),
+            (.eval_count / .eval_duration * 1000000000),
+            (.total_duration / 1000000000),
+            (.load_duration / 1000000000)
+        ] | @tsv'
     done <<< "$models"
     echo >&2
 } |
-column -t -s "$(printf '\t')" |
-sort -k6n
+column -t -s $'\t' |
+sort -k6,6n

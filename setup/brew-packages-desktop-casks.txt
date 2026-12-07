@@ -17,8 +17,11 @@ ccmenu
 chatgpt  # OpenAI Desktop
 claude       # Anthropic AI Desktop
 claude-code  # Anthropic AI Agent
-cursor  # AI
+#cline-app  # AI Coding agent
 codeship/taps/jet
+codex  # OpenAI terminal AI coding agent
+copilot-cli  # GitHub CoPilot AI coding agent
+cursor  # AI
 docker
 flux-app
 #insomnia  # Kong Rest API testing client desktop app
@@ -41,6 +44,7 @@ minishift
 multipass  # instant Ubuntu VMs
 #omnidisksweeper  # GUI disk space analysis
 #only-switch
+openclaw  # AI agent
 podman
 postman
 powershell
