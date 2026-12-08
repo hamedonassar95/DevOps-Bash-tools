@@ -229,6 +229,7 @@ nmap
 nss
 #ntfstool  # for accessing NTFS volumes - unsigned requires Security approval and installing kernel driver
 #octave
+ollama
 #oniguruma  # regex library
 #openjpeg
 openai-whisper
@@ -268,6 +269,7 @@ pwgen
 #pipenv
 #pyenv
 qemu
+qwen-code  # AI Coding Agent
 r
 rancher-cli
 rbenv

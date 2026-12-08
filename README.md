@@ -372,6 +372,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `mv.sh` - moves directory trees resumably and removes the source files as they're copied over. Useful to migrate data from one disk to another, optionally with checksums. Uses rsync and shows the overall % of files transferred and the MB/s data transfer rate
 - `network_gateway.sh` - get the network gateway IP address on Linux or Mac
 - `network_randomize_mac_address.sh` - assigns a new random mac address to your network interface
+- `oneline.sh` - collapses multiple lines into a single line, adding periods between them if they don't already have them. Reads from files / stdin unless there is a single arg `clipboard` in which case uses the clipboard contents. and copies the results back to the clipboard for convenience
 - `open.sh` - opens given arg, file or URL using whatever default system opener is available for Linux or Mac
 - `organize_downloads.sh` - moves files of well-known extensions in the `$HOME/Downloads` directory older than 1 week to capitalized subdirectories of their type to keep the `$HOME/Downloads/` directory tidy
 - `copy_to_clipboard.sh` - copies stdin or string arg to system clipboard on Linux or Mac
@@ -1142,7 +1143,8 @@ See also [Knowledge Base notes for Hadoop](https://github.com/HariSekhon/Knowled
   - `github_user_repos_forks.sh` - fetches the total number of forks for all original source public repos for a given user
   - `github_user_repos_count.sh` - fetches the total number of original source public repos for a given username
   - `github_user_followers.sh` - fetches the number of followers for a given username
-  - `github_url_clipboard.sh` - copies a GitHub URL file's contents to the clipboard, converting the URL to a raw GitHub content URL where necessary
+  - `github_url_to_raw_url.sh` - converts a given GitHub file URL to the raw content URL for other scripts to pull the raw code or markdown. If a local filename is passed then extracts the first GitHub file URL from its contents
+  - `github_url_clipboard.sh` - copies a GitHub URL file's contents to the system clipboard, converting the URL to a raw GitHub content URL where necessary using `github_url_to_raw_url.sh`
 - `gitlab/*.sh` - [GitLab](https://gitlab.com/) API scripts:
   - `gitlab_api.sh` - queries the GitLab [API](https://docs.gitlab.com/ee/api/api_resources.html). Can infer GitLab user, repo and authentication token from local checkout or environment (`$GITLAB_USER`, `$GITLAB_TOKEN`)
   - `gitlab_install_binary.sh` - installs a binary from GitLab releases into $HOME/bin or /usr/local/bin. Auto-determines the latest release if no version specified, detects and unpacks any tarball or zip files
@@ -1183,6 +1185,10 @@ See also [Knowledge Base notes for Git](https://github.com/HariSekhon/Knowledge-
 Maintain your Git `README.md` and similar Markdown documentation well.
 
 - `markdown/*`:
+  - `kb_page.sh` - quick prints the named [HariSekhon/Knowledge-Base](https://github.com/HariSekhon/Knowledge-Base) page and copies it to clipboard for fast pasting. Combine with the adjacent script `github_url_to_raw_url.sh` to extract the raw code or markdown URL contents
+  - `kb_oneliner.sh` - runs a given executable program or script with `--help`, captures the help output up to the first double blank lines, and then compacts it into a markdown one liner item which can be added to a list, and both prints and copies that straight into the system clipboard for fast pasting for convenience
+  - `markdown_extract_block.sh` - extracts the given markdown block number of given type from a markdown file, URL or stdin
+  - `markdown_extract_blocks_of_type.sh` - extracts all the blocks of a given type from a given markdown page, URL or stdin. Useful to find the indexes of a given reference block to use in scripts that pull the latest information from my [HariSekhon/Knowledge-Base](https://github.com/HariSekhon/Knowledge-Base) repo, or piece together a script by extracting all the code blocks without the surrounding markdown
   - `markdown_generate_index.sh` - generates a markdown index list from the headings in a given markdown file such as `README.md`
   - `markdown_replace_index.sh` - replaces a markdown index section in a given markdown file using `markdown_generate_index.sh`
   - `markdown_replace_repos.sh` - replaces the repos block of a given markdown file. Used to keep my GitHub repos Other Repos sections updated
@@ -1430,8 +1436,9 @@ See also [Knowledge Base notes for CI/CD](https://github.com/HariSekhon/Knowledg
 `ai/` and `ipaas/` directories:
 
 - `openai_api.sh` - queries the [OpenAI](https://openai.com/) (ChatGPT) API with authentication
+- `ollama_ai_agents_installed.sh` - lists all installed AI Agents supported by Ollama. Returns the names that can be used by the Ollama launch command. Written to make it easy to pick an available one if the user doesn't specify which agent to use in adjacent scripts
 - `ollama_api.sh - queries the [Ollama](https://ollama.com/) API and pretty prints the JSON response
-- `ollama_prompt.sh` - submits a prompt to Ollama API without having to specify model or JSON boilerplate. Can use an environment variable for the model or just infer the first model available
+- `ollama_prompt.sh` - submits a prompt to Ollama API without having to specify model or JSON boilerplate. Can use an environment variable for the model or just infer the first model available. Returns the full JSON result for programmatic parsing of both content and metadata of tokens and timings
 - `ollama_time_models.sh` - submits the same given prompt args and/or files against installed Ollama models in serial using the Ollama API and returns each model's timings in a columnar table to compare their performance, sorted by total time ascending and with breakdowns of input/outputs token totals and tokens per second
 - `ollama_token_models.sh` - submits the same given prompt arg and/or file(s) against installed Ollama models in serial using the Ollama API and returns each model's token count in a table, sorted by output tokens and then input tokens ascending, to compare how their tokenize and get a good estimate of how much submitting a given input will cost in output tokens
 - `make_api.sh` - queries the [Make.com](https://www.make.com) API with authentication

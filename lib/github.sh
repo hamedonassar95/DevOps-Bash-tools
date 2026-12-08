@@ -221,3 +221,9 @@ parse_pull_request_url(){
     grep -Eom1 "$github_pull_request_url_regex" <<< "$text" ||
     die "Failed to parse GitHub pull request URL"
 }
+
+# migrated to github_url_to_raw_url.sh
+#github_url_to_raw(){
+#    local url="$1"
+#    sed -E 's|github\.com/([^/]+)/([^/]+)/blob/([^/]+)/|raw.githubusercontent.com/\1/\2/refs/heads/\3/|' <<< "$url"
+#}
