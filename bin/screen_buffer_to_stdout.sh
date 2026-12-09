@@ -34,16 +34,20 @@ Retains the temp file if this environment variable is set to any value:
 Used by adjacent script:
 
     screen_buffer_to_clipboard.sh
+
+Since your terminal can contain sensitive environment variables with API Keys and Tokens,
+runs all output through anonymize.sh before copying to the clipboard
+to avoid exposing credentials when pasting somewhere
 "
 
 # used by usage() in lib/utils.sh
 # shellcheck disable=SC2034
-usage_args=""
+usage_args="[<screen_options>]"
 
 help_usage "$@"
 
 # indicate to screen_terminal_to_stdout.sh not to remove the term
-export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
+#export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
 
 tmpfile="$(mktemp)"
 
@@ -54,6 +58,7 @@ else
     echo >&2
 fi
 
-screen -X writebuf "$tmpfile"
+screen -X writebuf "$tmpfile" "$@"
 
-cat "$tmpfile"
+cat "$tmpfile" |
+"$srcdir/anonymize.sh"

@@ -334,6 +334,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
 `bin/` directory:
 
 - `login.sh` - logs to major Cloud platforms if their credentials are found in the environment, CLIs such as AWS, GCP, Azure, GitHub... Docker registries: DockerHub, GHCR, ECR, GCR, GAR, ACR, Gitlab, Quay...
+- `anonymize.sh` - runs both of my Anonymizers from [DevOps-Python-tools](https://github.com/HariSekhon/DevOps-Python-tools) and [DevOps-Perl-tools](https://github.com/HariSekhon/DevOps-Perl-tools) against stdin
 - `clean_caches.sh` - cleans out OS package and programming language caches - useful to save space or reduce Docker image size
 - `command_return_to_current_window.sh` - runs a Mac or Linux command that opens a window and then switches back to the original foreground window
 - `crypto_dice_rolls.sh` - generates 100 random dice rolls to test a new crypto hardware wallet's fidelity (do not use this for your real crypto seed as your machine could be infected with malware which steals your seed phrase)
@@ -362,6 +363,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `http_duplicate_urls.sh` - find duplicate URLs in a given web page
 - `htmldecode.sh` - decodes HTML encoding. Detects available tools such as Perl, Python or xmlstarlet and uses whatever is available
 - `html_hrefs.sh` - parses href links out of an HTML page given as a file or read from stdin. See also `urlextract.sh` for a simpler pure bash HTTP(s) URL onlyonly  string extractor
+- `html_extract_between_tags.sh` - extracts a text block between start and end comment tags in an HTML / Markdown file or stdin
 - `kv.sh` - persistent local Key Value store for usage in scripts - local, cheap and fast with no setup required. Creates and reuses a local optimized SQLite DB in `$HOME/data/kv.sqlite3`. Uses the adjacent `sqlite_cache_*.sh` scripts
 - `ldapsearch.sh` - shortens `ldapsearch` command by inferring switches from environment variables
 - `ldap_user_recurse.sh` / `ldap_group_recurse.sh` - recurse Active Directory LDAP users upwards to find all parent groups, or groups downwards to find all nested users (useful for debugging LDAP integration and group-based permissions)
@@ -1436,7 +1438,10 @@ See also [Knowledge Base notes for CI/CD](https://github.com/HariSekhon/Knowledg
 `ai/` and `ipaas/` directories:
 
 - `openai_api.sh` - queries the [OpenAI](https://openai.com/) (ChatGPT) API with authentication
+- `ollama_download_models.sh` - downloads the best free AI models in Ollama published in my [HariSekhon/Knowledge-Base](https://github.com/HariSekhon/Knowledge-Base) repo's [Ollama](https://github.com/HariSekhon/Knowledge-Base/blob/main/ollama.md) page. Automatically switches to the MLX optimized models if running on Apple Silicon hardware. Can override which models to download by supplying your own list of models as arguments
+- `ollama_models_total_gb.sh` - summarizes Ollama model count and total disk usage (GB)
 - `ollama_ai_agents_installed.sh` - lists all installed AI Agents supported by Ollama. Returns the names that can be used by the Ollama launch command. Written to make it easy to pick an available one if the user doesn't specify which agent to use in adjacent scripts
+- `ollama_ai_models_installed_with_tooling.sh` - lists all AI Models available in Ollama that have tooling support. Returns the names that can be used by Ollama, one per line. Written to make it easy to pick an available one if the user doesn't specify which model to use in adjacent scripts
 - `ollama_api.sh - queries the [Ollama](https://ollama.com/) API and pretty prints the JSON response
 - `ollama_prompt.sh` - submits a prompt to Ollama API without having to specify model or JSON boilerplate. Can use an environment variable for the model or just infer the first model available. Returns the full JSON result for programmatic parsing of both content and metadata of tokens and timings
 - `ollama_time_models.sh` - submits the same given prompt args and/or files against installed Ollama models in serial using the Ollama API and returns each model's timings in a columnar table to compare their performance, sorted by total time ascending and with breakdowns of input/outputs token totals and tokens per second

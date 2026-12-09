@@ -21,7 +21,7 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1090,SC1091
 . "$srcdir/lib/utils.sh"
 
-# My preferred integration order, based off registry/display order
+# AI Agents in my priority order
 #
 # See HariSekhon/Knowledge-Base pages on AI and Ollama for reasons
 #
@@ -30,18 +30,18 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #   https://github.com/HariSekhon/Knowledge-Base/blob/main/ollama.md
 #
 agent_order=(
-    claude
-    chatgpt
-    hermes
-    openclaw
     opencode
     codex
-    qwen
+    openclaw  # awful red lobster colour palette that is hard to read on a black terminal, pass --no-color tui
     copilot
+    claude
+    chatgpt
+    dsh
+    hermes  # has successive startup problems documented on the hermes.md page in Knowledge-Base so demoted it
+    qwen
     omp
     cline
     droid
-    dsh
     #kimi  # doesn't have native Ollama integration as of Dec 2026
     muse
     pi

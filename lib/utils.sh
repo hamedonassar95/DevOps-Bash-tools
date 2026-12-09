@@ -74,6 +74,13 @@ url_regex='https?://[[:alnum:]@%\._\+~#?&/=-]+'  # TODO: improve
 
 wrong_port=1111
 
+# specify this in any script that uses declare -A for associative arrays
+bash4_required(){
+    if (( BASH_VERSINFO[0] < 4 )); then
+        die "bash >= 4 required"
+    fi
+}
+
 die(){
     echo "$@" >&2
     exit 1
@@ -1322,6 +1329,11 @@ check_yes(){
     fi
 }
 
+is_alnum(){
+    local arg="$1"
+    [[ "$arg" =~ ^[[:alnum:]_]+$ ]]
+}
+
 is_int(){
     local arg="$1"
     [[ "$arg" =~ ^[[:digit:]]+$ ]]
@@ -1482,9 +1494,17 @@ warn_if_error_field(){
 #    jq "$@"
 #}
 
+debug_pipe_dump(){
+    if is_debug || is_verbose; then
+        cat >&2
+    else
+        cat >/dev/null
+    fi
+}
+
 # pipe debugging filter commands, straight passthrough whether debug mode is enabled or not
 jq_debug_pipe_dump(){
-    if [ -n "${DEBUG:-}" ]; then
+    if is_debug || is_verbose; then
         data="$(cat)"
         jq -r . <<< "$data" >&2 || :
         cat <<< "$data"
@@ -1494,7 +1514,7 @@ jq_debug_pipe_dump(){
 }
 
 jq_debug_pipe_dump_slurp(){
-    if [ -n "${DEBUG:-}" ]; then
+    if is_debug || is_verbose; then
         data="$(cat)"
         jq -r -s . <<< "$data" >&2 || :
         call <<< "$data"

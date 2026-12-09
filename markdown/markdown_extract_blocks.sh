@@ -48,17 +48,31 @@ help_usage "$@"
 
 max_args 2 "$@"
 
-block_type="$1"
+if [ $# -eq 2 ]; then
+    block_type="$1"
+    markdown="$2"
+elif [ $# -eq 1 ]; then
+    block_type=""
+    markdown="$1"
+else
+    block_type=""
+    markdown="-"
+fi
 
-if ! is_blank "$block_type" &&
-   ! [[ "$block_type" =~ ^[[:alnum:]]+$ ]]; then
-    usage "Invalid block type specified, must be empty or alphanumeric: $block_type"
+# capture stdin in a tmpfile to re-feed it to markdown_extract_block.sh in each iteration
+# otherwise 2nd block onwards is lost
+if [ "$markdown" = "-" ]; then
+    tmp="$(mktemp)"
+    trap_cmd "rm -f '$tmp'"
+    # use standard input to act like a standard unix filter program for versatility
+    cat > "$tmp"
+    markdown="$tmp"
 fi
 
 # assume I never write any markdown page with more than 1000 blocks
 # basic sanity check on the code and my documentation writing abilities :-)
 for ((i=1; i<1000; i++)); do
-    output="$("$srcdir/markdown_extract_block.sh" "$i" "$@")"
+    output="$("$srcdir/markdown_extract_block.sh" "$i" "$block_type" ${markdown:+"$markdown"})"
     # assumes I never write an empty documentation block
     if is_blank "$output"; then
         break

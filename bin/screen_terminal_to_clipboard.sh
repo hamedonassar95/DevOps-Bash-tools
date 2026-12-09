@@ -37,6 +37,10 @@ You can pass screen options as args, see screen_terminal_to_stdout.sh for detail
 If you want to instead copy GNU Screen's copy buffer contents to the system clipboard, you can use this:
 
     screen_buffer_to_clipboard.sh
+
+Since your terminal can contain sensitive environment variables with API Keys and Tokens,
+runs all output through anonymize.sh before copying to the clipboard
+to avoid exposing credentials when pasting somewhere
 "
 
 # used by usage() in lib/utils.sh
@@ -46,9 +50,10 @@ usage_args="[<screen_options>]"
 help_usage "$@"
 
 # indicate to screen_terminal_to_stdout.sh not to remove the term
-export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
+#export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
 
 "$srcdir/screen_terminal_to_stdout.sh" "$@" |
+"$srcdir/anonymize.sh" |
 "$srcdir/copy_to_clipboard.sh"
 
 timestamp "Copied GNU Screen terminal contents to Clipboard"

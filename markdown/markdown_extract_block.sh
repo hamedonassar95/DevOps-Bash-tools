@@ -44,7 +44,7 @@ usage_args="<block_number> [<block_type>] [<file_or_url>]"
 
 help_usage "$@"
 
-min_args 2 "$@"
+min_args 1 "$@"
 max_args 3 "$@"
 
 block_number="$1"
@@ -78,8 +78,10 @@ if [ $# -eq 3 ]; then
     fi
     shopt -u nocasematch
 elif [ $# -eq 2 ]; then
-    # use standard input to act like a standard unix filter program for versatility
-    markdown="/dev/stdin"
+    block_type="$2"
+    markdown="-"
+elif [ $# -eq 1 ]; then
+    markdown="-"
 else
     usage "Wrong number of args given"
 fi
