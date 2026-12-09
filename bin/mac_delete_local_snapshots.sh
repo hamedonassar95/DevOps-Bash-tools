@@ -35,6 +35,9 @@ Requires being run as root or having sudo privileges
 You may also want to first run this as your regular user for max space clearing:
 
     emptytrash.sh
+
+Safety latch checks for Time Machine backup-in-progress and waits until it finishes before removing local snapshots
+to avoid causing backup failure in case it's relying on the most recent snapshot for backup consistency
 "
 
 # used by usage() in lib/utils.sh
@@ -101,6 +104,11 @@ if [ "$num_snapshots" -lt 1 ]; then
     timestamp "No snapshots to delete, exiting."
     exit 0
 fi
+
+while tmutil status | grep -q 'Running = 1'; do
+    timestamp "Time Machine backup is running... waiting for it to finish first to not cause backup failure"
+    sleep 30
+done
 
 timestamp "Deleting Time Machine Snapshots"
 echo

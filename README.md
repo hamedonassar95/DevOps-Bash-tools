@@ -386,10 +386,10 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `random_select.sh` - selects one of given args at random. Useful for sampling, running randomized subsets of large test suites etc.
 - `random_number.sh` - prints a random integer between two integer arguments (inclusive)
 - `random_string.sh` - prints a random alphanumeric string of a given length
-- `screen_buffer_to_stdout.sh` - dumps the GNU Screen copy buffer contents to stdout
-- `screen_buffer_to_clipboard.sh` - dumps the GNU Screen copy buffercontents to a temp file and copies to clipboard for sharing & debugging purposes
-- `screen_terminal_to_stdout.sh` - dumps the GNU Screen terminal contents to stdout
-- `screen_terminal_to_clipboard.sh` - dumps the GNU Screen terminal contents to a temp file and copies to clipboard for sharing & debugging purposes
+- `screen_buffer_to_stdout.sh` - dumps the GNU Screen copy mode buffer content to stdout. First use the standard 'Ctrl-A + [' mode to select the text to copy into the Screen copy buffer. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout
+- `screen_buffer_to_clipboard.sh` - dumps the GNU Screen copy mode buffer content to clipboard for debug paste sharing. First use the standard 'Ctrl-A + [' mode to select the text to copy into the Screen copy buffer. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to the clipboard
+- `screen_terminal_to_stdout.sh` - dumps the GNU Screen terminal contents to stdout. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout. You can pass screen options as args
+- `screen_terminal_to_clipboard.sh` - dumps the GNU Screen terminal contents to clipboard for debug paste sharing. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to the clipboard. You can pass screen options as args, see `screen_terminal_to_stdout.sh --help` for details
 - `shields_embed_logo.sh` - base64 encodes a given icon file or url and prints the `logo=...` url parameter you need to add the [shields.io](https://shields.io/) badge url
 - `shorten_clipboard_text.sh` - shortens the text in clipboard to make social media comments shorter. Replaces `and` with `&` and crushes out multiple blank lines. I used this for LinkedIn comments due to the short 1250 character limit
 - `shorten_text_selection.sh` - shortens the selected text in the prior window. Faster way to use the above without having to copy and paste clipboard manually
@@ -401,6 +401,10 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `ssl_verify_cert.sh` - verifies a remote SSL certificate (battle tested more feature-rich version `check_ssl_cert.pl` exists in the [Advanced Nagios Plugins](https://github.com/HariSekhon/Nagios-Plugins) repo)
 - `ssl_verify_cert_by_ip.sh` - verifies SSL certificates on specific IP addresses, useful to test SSL source addresses for CDNs, such as Cloudflare Proxied sources before enabling SSL Full-Strict Mode for end-to-end, or Kubernetes ingresses (see also `curl_k8s_ingress.sh`)
 - `text_filter_ending_substrings.sh` - for a given patterns file of substring endings, print all lines that match in the following files. Uses awk to safely handle all characters as literals, unlike grep, while also maintaining end anchoring which you cannot do using `grep -F`. Optimized awk code uses a bucketing hash for performance to not attempt matching lines which are shorter than patterns, reducing the number of match attempts
+- `tmux_buffer_to_stdout.sh` - dumps the Tmux copy mode buffer content to stdout. First use the standard `Ctrl-B + [` mode to select the text to copy into the Tmux copy buffer. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout
+- `tmux_buffer_to_clipboard.sh` - dumps the Tmux copy mode buffer content to clipboard for debug paste sharing. First use the standard `Ctrl-B + [` mode to select the text to copy into the Tmux copy buffer. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to clipboard
+- `tmux_terminal_to_stdout.sh` - dumps the Tmux terminal contents to stdout. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to clipboard. You can pass tmux options as args
+- `tmux_terminal_to_clipboard.sh` - dumps the Tmux terminal contents to the clipboard for debug paste sharing. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout. You can pass tmux options as args, see tmux_terminal_to_stdout.sh for details
 - `tmux_vertical.sh` - launches tmux with N-way vertical shell split or commands given as args in equally balanced vertical panes. Fast way to launch a bunch of shell or commands in an easily reviewable side-by-side way
 - `tmux_horizontal.sh` - same as above but split horizontally
 - `tmux_square.sh` - same as above but with 4 panes in a square tiled view
@@ -429,10 +433,13 @@ Mac automation scripts to automate the Mac UI and settings
 - `mac_backup_exclude_paths.sh` - excludes many common large caches, docker and VM paths from macOS Time Machine backups
 - `mac_backup_find_excluded_paths.sh` - does a deep search for macOS Time Machine excluded backup paths on file/folder attributes. See [HariSekhon/Knowledge-Base Mac page](https://github.com/HariSekhon/Knowledge-Base/blob/main/mac.md#time-machine) for why
 - `mac_command_return_to_current_window.sh` - runs a Mac command that opens a window and then switches back to the original foreground window
+- `mac_find_intel_apps.sh` - finds Intel-based apps that will not work in macOS 28 onwards due to the removal of the Rosetta translation layer
 - `mac_rmdir.sh` - safely delete a directory on Mac only if it is empty of actual data, by first removing macOS hidden metadata files and dirs such as `.fseventsd/`, `.Spotlight-V100/` and `.DS_Store` - straight `rmdir` fails otherwise
 - `mac_iso_to_usb.sh` - converts a given ISO file to a USB bootable image and burns it onto a given or detected inserted USB drive
 - `mac_ramdisk.sh` - creates a mac ramdisk of given MB size. Useful for performance, or even testing disk write scripts such as `disk_speed_write_*.sh` without wearing out your SSD
 - `mac_delete_local_snapshots.sh` - deletes local macOS snapshots to free up disk space. When there is a substantial discrepancy between what the `df -h` command and the Finder UI shows, this is often the cause. Recommended to first run `emptytrash.sh`
+- `mac_terminal_to_stdout.sh` - dumps the macOS Terminal frontmost window contents to stdout. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout
+- `mac_terminal_to_clipboard.sh` - dumps the mac Terminal frontmost window contents to the clipboard for debug paste sharing. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to clipboard
 - `copy_to_clipboard.sh` - copies stdin or string arg to system clipboard on Linux or Mac
 - `paste_from_clipboard.sh` - pastes from system clipboard to stdout on Linux or Mac
 - `paste_from_clipboard_upon_changes.sh` - pastes from system clipboard to stdout on Linux or Mac whenever the clipboard changes
@@ -1437,6 +1444,7 @@ See also [Knowledge Base notes for CI/CD](https://github.com/HariSekhon/Knowledg
 
 `ai/` and `ipaas/` directories:
 
+- `ai/prompts/` - reusable text prompts
 - `openai_api.sh` - queries the [OpenAI](https://openai.com/) (ChatGPT) API with authentication
 - `ollama_download_models.sh` - downloads the best free AI models in Ollama published in my [HariSekhon/Knowledge-Base](https://github.com/HariSekhon/Knowledge-Base) repo's [Ollama](https://github.com/HariSekhon/Knowledge-Base/blob/main/ollama.md) page. Automatically switches to the MLX optimized models if running on Apple Silicon hardware. Can override which models to download by supplying your own list of models as arguments
 - `ollama_models_total_gb.sh` - summarizes Ollama model count and total disk usage (GB)

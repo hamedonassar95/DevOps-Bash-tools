@@ -85,6 +85,15 @@ download_models(){
     echo "$models_ordered"
     echo
 
+    export CHECK_INTERNET_IMPORTANT_WEBSITES="
+        ollama.com
+        ollama.ai
+    "
+    if is_blank "${NO_INTERNET_CHECK:-}"; then
+        "$srcdir/../checks/check_internet.sh"
+        echo
+    fi
+
     # want splitting because we take multi-model environment variables
     # and models never have spaces in the names
     # shellcheck disable=SC2068
@@ -97,7 +106,7 @@ download_models(){
     done <<< "$models_ordered"
 
     if [ "$num_failed_downloads" -gt 0 ]; then
-        timestamp "Completed with errors: $num_failed_downloads models failed to download"
+        timestamp "ERROR: $num_failed_downloads models failed to download"
         exit 1
     fi
     timestamp "All AI Model Downloads Completed Successfully"

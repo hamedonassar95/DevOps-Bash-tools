@@ -23,24 +23,27 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Dumps the GNU Screen terminal contents to a temp file and
-copies to clipboard for sharing & debugging purposes
+Dumps the GNU Screen terminal contents to clipboard for debug paste sharing
+
+Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to the clipboard.
+You can disable anonymization by setting the environment variable NO_ANONYMIZE to any value
+
+You can pass screen options as args, see screen_terminal_to_stdout.sh --help for details
+
+
+If you want to instead copy the more targeted GNU Screen's copy buffer selection contents to the system clipboard,
+you can use this adjacent script instead:
+
+    screen_buffer_to_clipboard.sh
+
 
 Uses adjacent scripts:
 
     screen_terminal_to_stdout.sh
 
+    anonymize.sh  (called in screen_buffer_to_stdout.sh)
+
     copy_to_clipboard.sh
-
-You can pass screen options as args, see screen_terminal_to_stdout.sh for details
-
-If you want to instead copy GNU Screen's copy buffer contents to the system clipboard, you can use this:
-
-    screen_buffer_to_clipboard.sh
-
-Since your terminal can contain sensitive environment variables with API Keys and Tokens,
-runs all output through anonymize.sh before copying to the clipboard
-to avoid exposing credentials when pasting somewhere
 "
 
 # used by usage() in lib/utils.sh
@@ -53,7 +56,6 @@ help_usage "$@"
 #export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
 
 "$srcdir/screen_terminal_to_stdout.sh" "$@" |
-"$srcdir/anonymize.sh" |
 "$srcdir/copy_to_clipboard.sh"
 
 timestamp "Copied GNU Screen terminal contents to Clipboard"

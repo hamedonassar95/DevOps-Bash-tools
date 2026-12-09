@@ -25,26 +25,29 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 usage_description="
 Dumps the GNU Screen terminal contents to stdout
 
-Retains the temp file if this environment variable is set to any value:
+Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout.
+You can disable anonymization by setting the environment variable NO_ANONYMIZE to any value
 
-    export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
-
-Used by adjacent script:
-
-    screen_terminal_to_clipboard.sh
 
 You can pass screen options as args such as:
 
     -S <session_name>
     -p <window_number>
 
+
 See window numbers using your 'Ctrl-A + w' hotkey combo or in stdout via this command:
 
     screen -S <session_name>] -Q windows
 
-Since your terminal can contain sensitive environment variables with API Keys and Tokens,
-runs all output through anonymize.sh before copying to the clipboard
-to avoid exposing credentials when pasting somewhere
+
+Retains the temp file if this environment variable is set to any value:
+
+    export SCREEN_TERMINAL_NO_DELETE_TEMPFILE=1
+
+
+Used by adjacent script:
+
+    screen_terminal_to_clipboard.sh
 "
 
 # used by usage() in lib/utils.sh
@@ -68,4 +71,8 @@ fi
 screen -X hardcopy -h "$tmpfile" "$@"
 
 cat "$tmpfile" |
-"$srcdir/anonymize.sh"
+if is_blank "${NO_ANONYMIZE:-}"; then
+    "$srcdir/anonymize.sh"
+else
+    cat
+fi

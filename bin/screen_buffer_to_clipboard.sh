@@ -23,18 +23,21 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Dumps the GNU Screen copy buffer contents to a temp file and
-copies to clipboard for sharing & debugging purposes
+Dumps the GNU Screen copy mode buffer content to clipboard for debug paste sharing
+
+First use the standard 'Ctrl-A + [' mode to select the text to copy into the Screen copy buffer,
+use arrows then Space to start selection and Enter to finish selection
+
+Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to the clipboard.
+You can disable anonymization by setting the environment variable NO_ANONYMIZE to any value
+
 
 Uses adjacent scripts:
 
     screen_buffer_to_stdout.sh
 
+    anonymize.sh  (called in screen_buffer_to_stdout.sh)
     copy_to_clipboard.sh
-
-Since your terminal can contain sensitive environment variables with API Keys and Tokens,
-runs all output through anonymize.sh before copying to the clipboard
-to avoid exposing credentials when pasting somewhere
 "
 
 # used by usage() in lib/utils.sh
@@ -47,7 +50,6 @@ help_usage "$@"
 #export SCREEN_BUFFER_NO_DELETE_TEMPFILE=1
 
 "$srcdir/screen_buffer_to_stdout.sh" "$@" |
-"$srcdir/anonymize.sh" |
 "$srcdir/copy_to_clipboard.sh"
 
-timestamp "Copied GNU Screen copy buffer contents to Clipboard"
+timestamp "Copied GNU Screen buffer content selection to Clipboard"

@@ -32,12 +32,7 @@ Uses adjacent script:
 
     ollama_launch.sh
 
-which uses Ollama and the following environment variables:
-
-    AI_AGENT - should be set to one of the Ollama supported AI agents
-    AI_MODEL - inherited by
-    AI_MODEL_NAME
-    AI_MODEL_VERSION
+which uses environment variables such as AI_AGENT and AI_MODEL, see its --help
 
 See the HariSekhon/Knowledge-Base page on Ollama:
 
@@ -83,35 +78,11 @@ if [ "${#files[@]}" -eq 0 ]; then
     usage "No files given (as args or on stdin)"
 fi
 
-#export AI_AGENT="${AI_AGENT:-opencode}"
-
-# Currently doing this in ollama_launch.sh
-#
-#if is_blank "${AI_MODEL:-}"; then
-#    timestamp "No AI model specified, will pick first available model"
-#    AI_MODEL="$("$srcdir/ollama_ai_models_installed_with_tooling.sh" | head -n 1)"
-#    export AI_MODEL
-#    if is_blank "$AI_MODEL"; then
-#        usage "No downloaded AI models found! Is your Ollama setup incomplete?"
-#    fi
-#    timestamp "Using detected AI model: $AI_MODEL"
-#fi
-
 # quote each filename individually so the agent can tell paths apart even if they contain spaces
-quoted_files="$(printf '"%s" ' "${files[@]}")"
-quoted_files="${quoted_files% }"
+quoted_filenames="$(printf '"%s" ' "${files[@]}")"
+quoted_filenames="${quoted_filenames% }"
 
 # move this to an ai-prompts template in either this repo or HariSekhon/Knowledge-Base to abstract from the code
-PROMPT="
+prompt="$(sed "s|<PUT_FILENAMES_HERE>|$quoted_filenames|" "$srcdir/prompts/code_review.md")"
 
-Please read the files located at ${quoted_files} from disk, analyze their dependencies, and provide a professional code review.
-
-Focus on:
-
-Potential bugs or edge-case failures.
-Security vulnerabilities (e.g., injection, unsafe variable expansion).
-Adherence to its language best practices.
-Readability and maintainability.
-"
-
-"$srcdir/ollama_launch.sh" "$PROMPT"
+"$srcdir/ollama_launch.sh" "$prompt"
