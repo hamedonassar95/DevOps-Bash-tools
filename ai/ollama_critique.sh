@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #  vim:ts=4:sts=4:sw=4:et
-#  args: # don't inline runs as the terminal messes up # ollama_critique.sh ollama_launch.sh
+#  args: # don't run inline as the terminal messes up # ollama_critique.sh ollama_launch.sh
 #
 #  Author: Hari Sekhon
 #  Date: 2026-12-08 17:55:03 +0700 (Tue, 08 Dec 2026)
@@ -9,7 +9,8 @@
 #
 #  License: see accompanying Hari Sekhon LICENSE file
 #
-#  If you're using my code you're welcome to connect with me on LinkedIn and optionally send me feedback
+#  If you're using my code you're welcome to connect with me on LinkedIn
+#  and optionally send me feedback
 #
 #  https://www.linkedin.com/in/HariSekhon
 #
@@ -25,14 +26,26 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 usage_description="
 Launches a local AI Agent to critique given files, which can be supplied as args or stdin
 
-Since the filenames are interpolated into an AI prompt, it is the responsibility of the user to not pass it untrusted
+Uses a PROMPT_TEMPLATE environment variable which defaults to 'prompts/code_review.md'.
+If the template has a <PUT_FILENAME_HERE> placeholder this script will replace it with the quoted filenames from args
+
+The first filename will be used to generate an output Markdown file with '.critique.md' suffix and then an extra
+'.<model>.<agent>.md' suffix to compare esults from different agents and models
+
+Since the filenames are interpolated into an AI prompt, it is the responsibility of the user to not pass in untrusted
 filenames that may trigger the AI to do something catastrophic like deleting your files
+
+If the environment variable MARKDOWN_OUTPUT_FILE is set to any value, will ask the AI agent to generate a markdown file
+of that name and the model and agent suffixed, with markdown tick boxes next to each recommended fix
+
 
 Uses adjacent script:
 
-    ollama_launch.sh
+    ollama_launch_all_models.sh
 
-which uses environment variables such as AI_AGENT and AI_MODEL, see its --help
+
+which uses environment variables such as AI_AGENT, see its --help
+
 
 See the HariSekhon/Knowledge-Base page on Ollama:
 
@@ -48,6 +61,14 @@ usage_args="[<filenames>]"
 help_usage "$@"
 
 #num_args 1 "$@"
+
+PROMPT_TEMPLATE_DEFAULT="$srcdir/prompts/code_review.md"
+
+prompt_template="${PROMPT_TEMPLATE:-"$PROMPT_TEMPLATE_DEFAULT"}"
+
+if ! [ -f "$prompt_template" ]; then
+    die "Prompt Template not found: $prompt_template"
+fi
 
 files=()
 
@@ -83,6 +104,9 @@ quoted_filenames="$(printf '"%s" ' "${files[@]}")"
 quoted_filenames="${quoted_filenames% }"
 
 # move this to an ai-prompts template in either this repo or HariSekhon/Knowledge-Base to abstract from the code
-prompt="$(sed "s|<PUT_FILENAMES_HERE>|$quoted_filenames|" "$srcdir/prompts/code_review.md")"
+prompt="$(sed "s|<PUT_FILENAMES_HERE>|$quoted_filenames|" "$prompt_template")"
 
-"$srcdir/ollama_launch.sh" "$prompt"
+export MARKDOWN_OUTPUT_FILE="${files[0]}"
+timestamp "Exporting MARKDOWN_OUTPUT_FILE=$MARKDOWN_OUTPUT_FILE.critique.md"
+
+"$srcdir/ollama_launch_all_models.sh" "$prompt"

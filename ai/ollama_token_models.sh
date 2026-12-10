@@ -57,7 +57,7 @@ for arg; do
     fi
 done
 
-models="${OLLAMA_AI_MODELS:-$("$srcdir/ollama_api.sh" tags | jq -r '.models[].model')}"
+models="${OLLAMA_AI_MODELS:-$("$srcdir/ollama_api.sh" tags | jq -r '.models[].model' | sort)}"
 
 models="$(tr '[:space:]' '\n' <<< "$models")"
 
@@ -88,3 +88,5 @@ timestamp "Testing $num_models models"
 } |
 column -t -s $'\t' |
 sort -k3,3n -k2,2n
+echo >&2
+timestamp "Completed in $SECONDS seconds"

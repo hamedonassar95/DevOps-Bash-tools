@@ -31,20 +31,20 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #
 agent_order=(
     opencode
-    codex
-    openclaw  # awful red lobster colour palette that is hard to read on a black terminal, pass --no-color tui
     copilot
-    claude
-    chatgpt
-    dsh
-    hermes  # has successive startup problems documented on the hermes.md page in Knowledge-Base so demoted it
+    claude  # very poor open weight model support, see HariSekhon/Knowledge-Base page on Claude
+    codex   # gets skills budget exceeded errors, making it a poor agent for use with several open weight models
     qwen
+    pi
     omp
     cline
+    openclaw  # awful red lobster colour palette that is hard to read on a black terminal, pass --no-color tui
+    chatgpt
+    dsh
+    hermes  # Terminal Agent, not Hermes Desktop - but terminal agent has successive startup problems due to gateway restart foreground bug documented on the hermes.md page in Knowledge-Base so demoted it further down the list
     droid
     #kimi  # doesn't have native Ollama integration as of Dec 2026
     muse
-    pi
     pool
     vscode
 )
