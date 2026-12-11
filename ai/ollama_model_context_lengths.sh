@@ -37,26 +37,30 @@ help_usage "$@"
 
 num_args 0 "$@"
 
-model_width=30
-context_width=7
-
-{
-
-printf "%-${model_width}s\\t%${context_width}s\\n" "Model" "Context_Length"
-
-while read -r model; do
-    context_length="$(
-        ollama show "$model" --verbose |
-        awk '/^[[:space:]]*context[[:space:]]*length[[:space:]]*/ {print $3}'
-    )"
-    printf "%-${model_width}s\\t%${context_width}s\\n" "$model" "$context_length"
-done < <(
+models="$(
     ollama list |
     tail -n +2 |
     awk '{print $1}'
-)
+)"
+
+{
+
+printf '%-s\t%s\n' "Model" "Context_Length"
+
+# if we fail to get the info for any model,
+# fail fast - I do not want partial results that invalidate comparisons
+# solve the issue, then re-run the script
+while IFS= read -r model || [ -n "$model" ]; do
+    context_length="$(
+        ollama show "$model" --verbose |
+        awk '/^[[:space:]]*context[[:space:]]*length[[:space:]]*/ {print $3}' |
+        head -n 1
+    )"
+    printf '%-s\t%s\n' "$model" "$context_length"
+done <<< "$models"
+
 } |
-#column -t |
+column -t |
 {
     # trick to not sort the header
     IFS= read -r header

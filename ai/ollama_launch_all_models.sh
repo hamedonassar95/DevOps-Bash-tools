@@ -83,7 +83,7 @@ help_usage "$@"
 
 min_args 1 "$@"
 
-prompt="$1"
+original_prompt="$1"
 shift || :
 
 # had left this to ollama_launch.sh but because I want to be explicit in the markdown output file suffix it's better to
@@ -106,7 +106,7 @@ if [ "${#@}" -gt 0 ]; then
     models=("$@")
 else
     models_output="$(
-        "$srcdir/ollama_models_installed_with_tooling.sh" #|
+        "$srcdir/ollama_models_installed_with_tooling.sh" |
         # Devstral was a RAM hog
         # DeepSeek had issues with both Claude Code and OpenCode
         # Mistral has Ollama warnings it doesn't work with Copilot and had a terroibly bad hallucination result for a trivial prompt
@@ -137,9 +137,10 @@ failed=0
 for model in "${models[@]}"; do
 
     if ! is_blank "${MARKDOWN_OUTPUT_FILE:-}"; then
-        prompt+="
+        markdown_output_file="$MARKDOWN_OUTPUT_FILE.$model.$agent.md"
+        prompt="$original_prompt
 
-    Run silently and output all recommendations to a markdown file called '$MARKDOWN_OUTPUT_FILE.$model.$agent.md'
+    Run silently and output all recommendations to a markdown file called '$markdown_output_file'
     without writing to any other files or editing anything else.
     At the top of the file record how long you spent in total on everything.
     At the end you should have output only a single line:
@@ -154,6 +155,12 @@ for model in "${models[@]}"; do
     echo "Model: $model"
     hr
     echo
+    if [ -f "$markdown_output_file" ]; then
+        timestamp "Markdown output file already exists, skipping this model"
+        echo
+        echo
+        continue
+    fi
     export AI_MODEL="$model"
     model_start_time="$SECONDS"
     if time "$srcdir/ollama_launch.sh" "$prompt"; then

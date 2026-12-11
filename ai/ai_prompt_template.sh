@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+#  vim:ts=4:sts=4:sw=4:et
+#  args: trav korea
+#
+#  Author: Hari Sekhon
+#  Date: 2026-12-10 18:23:01 +0700 (Thu, 10 Dec 2026)
+#
+#  https///github.com/HariSekhon/DevOps-Bash-tools
+#
+#  License: see accompanying Hari Sekhon LICENSE file
+#
+#  If you're using my code you're welcome to connect with me on LinkedIn
+#  and optionally send me feedback
+#
+#  https://www.linkedin.com/in/HariSekhon
+#
+
+set -euo pipefail
+[ -n "${DEBUG:-}" ] && set -x
+srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# shellcheck disable=SC1090,SC1091
+. "$srcdir/lib/utils.sh"
+
+# Add prompt template locations here
+prompt_template_locations=(
+    "$srcdir/prompts"
+)
+
+# we also search the \$PATH as this is an easy way to find scripts to QA
+filename_locations=(
+    "$PWD"
+    "$srcdir/../"
+    "$srcdir/../../knowledge"
+    "$srcdir/../../knowledge/travel"
+)
+
+for ((i=0; i < "${#filename_locations[@]}"; i++)); do
+    filename_locations["$i"]="$(readlink -f "${filename_locations[$i]}")"
+done
+
+# shellcheck disable=SC2034,SC2154
+usage_description="
+Prints and clipboards an AI prompt from template with injected full filepaths and session name of the files and template
+basenames for pasting straight into a desktop AI Agent
+
+
+Searches for the fully qualified template and filename paths in \$PWD,
+then the following directories,
+then all directories in \$PATH (on the assumption we want QA code in our \$PATH):
+
+$(
+    for dir in "${filename_locations[@]}"; do
+        echo "    $dir"
+    done
+)
+
+
+Prompt template locations:
+
+$(
+    for dir in "${prompt_template_locations[@]}"; do
+        echo "    $dir"
+    done
+)
+
+
+Example:
+
+    ${0##*/} travel korea
+
+    which resolves to the $srcdir/prompts/travel.md AI prompt template
+    and /Users/hari/github/knowledge/travel/south-korea.md from my Knowledge-Base local repo checkout
+    which gets injected into the template before it's copied into the clipboard
+
+
+See the HariSekhon/Knowledge-Base pages on AI and the best Desktop AI Agents I used this with:
+
+    https://github.com/HariSekhon/Knowledge-Base/blob/main/ai.md
+"
+
+# used by usage() in lib/utils.sh
+# shellcheck disable=SC2034
+usage_args="<template_substring> [<filename_substrings>]"
+
+help_usage "$@"
+
+min_args 1 "$@"
+
+template_substring="$1"
+shift || :
+
+find_filepath(){
+    local search_term="$1"
+    shift || :
+    local search_locations=("$@")
+    # search for exact dir + file name first because it's cheaper and faster
+    for dir in "${search_locations[@]}"; do
+        if [ -f "$dir/$search_term" ]; then
+            readlink -f "$dir/$search_term"
+            return 0
+        fi
+    done
+    # fall back to more expensive full find search
+    for dir in "${search_locations[@]}"; do
+        local result
+        result="$(
+            # silence some \$PATH we might not have permission to read eg. /usr/sbin
+            find "$dir" -maxdepth 2 -type f -iname "*${search_term}*" 2>/dev/null |
+            head -n 1 || :
+        )"
+        if ! is_blank "$result"; then
+            readlink -f "$result"
+            return 0
+        fi
+    done
+    die "FAILED to find matching filename: $search_term"
+}
+
+timestamp "Looking for template matching search term: *${template_substring}*"
+template="$(find_filepath "$template_substring" "${prompt_template_locations[@]}")"
+timestamp "Found template path: $template"
+echo >&2
+
+paths_string="$(
+    tr ':' '\n' <<< "$PATH" |
+    # from DevOps-Perl-tools - use it if it's available in the \$PATH
+    if type -F uniq_order_preserved.pl &>/dev/null; then
+        uniq_order_preserved.pl
+    else
+        # loses order so not as good as priority ordered more determinate list my above tool gives
+        sort -u
+    fi |
+    while read -r dir; do
+        # only collect paths if they are found on disk to save some iterations in each call of find_filepath()
+        if [ -d "$dir" ]; then
+            echo "$dir"
+        fi
+    done
+)"
+paths=()
+while read -r path; do
+    paths+=("$path")
+done <<< "$paths_string"
+
+quoted_filepaths=()
+file_basenames=()
+
+if [ $# -gt 0 ]; then
+    for arg; do
+        timestamp "Looking for template matching search term: *${arg}*"
+        filepath="$(find_filepath "$arg" "${filename_locations[@]}" "${paths[@]}")"
+        timestamp "Found file path: $filepath"
+        quoted_filepaths+=( "\"$filepath\"" )
+        file_basenames+=( "$( basename "$filepath" )" )
+    done
+fi
+echo >&2
+
+timestamp "Outputting file and prompt template basenames in first line"
+timestamp "because these instruct the session names in AI Desktop agents"
+echo >&2
+timestamp "Replacing filenames in template"
+
+echo >&2
+echo >&2
+
+{
+
+echo "Session: ${file_basenames[*]} ${template##*/}"
+echo
+sed "s|<PUT_FILENAMES_HERE>|${quoted_filepaths[*]}|" "$template"
+
+} |
+
+tee /dev/stderr |
+
+"$srcdir/../bin/copy_to_clipboard.sh"
+
+echo >&2
+echo >&2
+
+timestamp "AI prompt copied to clipboard"
