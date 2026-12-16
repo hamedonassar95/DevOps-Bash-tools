@@ -27,7 +27,7 @@ usage_description="
 Launches a local AI Agent to critique given files, which can be supplied as args or stdin
 
 Uses a PROMPT_TEMPLATE environment variable which defaults to 'prompts/code_review.md'.
-If the template has a <PUT_FILENAME_HERE> placeholder this script will replace it with the quoted filenames from args
+If the template has a <FILENAMES> placeholder this script will replace it with the quoted filenames from args
 
 The first filename will be used to generate an output Markdown file with '.critique.md' suffix and then an extra
 '.<model>.<agent>.md' suffix to compare esults from different agents and models
@@ -41,7 +41,7 @@ of that name and the model and agent suffixed, with markdown tick boxes next to 
 
 Uses adjacent script:
 
-    ollama_launch_all_models.sh
+    ollama_launch.sh
 
 
 which uses environment variables such as AI_AGENT, see its --help
@@ -104,9 +104,9 @@ quoted_filenames="$(printf '"%s" ' "${files[@]}")"
 quoted_filenames="${quoted_filenames% }"
 
 # move this to an ai-prompts template in either this repo or HariSekhon/Knowledge-Base to abstract from the code
-prompt="$(sed "s|<PUT_FILENAMES_HERE>|$quoted_filenames|" "$prompt_template")"
+prompt="$(sed "s|<FILENAMES>|$quoted_filenames|" "$prompt_template")"
 
 export MARKDOWN_OUTPUT_FILE="${files[0]}.critique.md"
 timestamp "Exporting MARKDOWN_OUTPUT_FILE=$MARKDOWN_OUTPUT_FILE"
 
-"$srcdir/ollama_launch_all_models.sh" "$prompt"
+"$srcdir/ollama_launch.sh" "$prompt"

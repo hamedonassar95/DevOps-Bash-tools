@@ -29,14 +29,15 @@ First use the standard 'Ctrl-A + [' mode to select the text to copy into the Scr
 use arrows then Space to start selection and Enter to finish selection
 
 Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to the clipboard.
-You can disable anonymization by setting the environment variable NO_ANONYMIZE to any value
+Disable anonymization by setting the environment variable NO_ANONYMIZE=1
 
 
 Uses adjacent scripts:
 
     screen_buffer_to_stdout.sh
 
-    anonymize.sh  (called in screen_buffer_to_stdout.sh)
+    anonymize.sh
+
     copy_to_clipboard.sh
 "
 
@@ -50,6 +51,11 @@ help_usage "$@"
 #export SCREEN_BUFFER_NO_DELETE_TEMPFILE=1
 
 "$srcdir/screen_buffer_to_stdout.sh" "$@" |
+if is_blank "${NO_ANONYMIZE:-}"; then
+    "$srcdir/anonymize.sh"
+else
+    cat
+fi |
 "$srcdir/copy_to_clipboard.sh"
 
 timestamp "Copied GNU Screen buffer content selection to Clipboard"

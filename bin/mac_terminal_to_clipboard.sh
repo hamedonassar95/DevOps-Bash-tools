@@ -26,14 +26,14 @@ usage_description="
 Dumps the mac Terminal frontmost window contents to the clipboard for debug paste sharing
 
 Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to clipboard.
-You can disable anonymization by setting the environment variable NO_ANONYMIZE to any value
+Disable anonymization by setting the environment variable NO_ANONYMIZE=1
 
 
 Uses adjacent scripts:
 
     mac_terminal_to_stdout.sh
 
-    anonymize.sh  (called in mac_terminal_to_stdout.sh)
+    anonymize.sh
 
     copy_to_clipboard.sh
 "
@@ -45,6 +45,11 @@ usage_args="[<tmux_options>]"
 help_usage "$@"
 
 "$srcdir/mac_terminal_to_stdout.sh" "$@" |
+if [ "${NO_ANONYMIZE:-}" = 1 ];  then
+    "$srcdir/anonymize.sh"
+else
+    cat
+fi |
 "$srcdir/copy_to_clipboard.sh"
 
 timestamp "Copied macOS Terminal contents to Clipboard"

@@ -2,15 +2,20 @@
 
 Please audit this travel tips document below using the full validation instructions:
 
-<PUT_FILENAMES_HERE>
+<FILENAMES>
 
-Read the file directly but do not modify the file. Return your findings and proposed Markdown changes only.
+Read the file directly but do not modify the file.
+
+Return your findings individually numbered so I can address them concisely by integer and
+with specific markdown source line numbers in integer ranges only.
 
 # Validate Country-Specific Travel Tips Markdown
 
 Thoroughly audit the country-specific travel tips contained in the Markdown file specified by the filepath.
 
-Your objective is to identify inaccurate, outdated, misleading, incomplete, contradictory, poorly formatted or impractical information and ensure the document is factually correct, well-structured, concise and genuinely useful to an international traveller.
+Your objective is to identify inaccurate, outdated, misleading, incomplete, contradictory, poorly formatted or
+impractical information and ensure the document is factually correct, well-structured, concise and genuinely useful to
+an international traveller.
 
 ## 1. Read the File Directly
 
