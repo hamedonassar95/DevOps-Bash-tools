@@ -23,24 +23,23 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Runs both of my Anonymizers from DevOps-Python-tools and DevOps-Perl-tools against stdin
+Runs both of my Anonymizers from DevOps-Python-tools and DevOps-Perl-tools in serial against the text input stream
+from stdin or given file(s) in separate subprocesses (so it can use a separate CPU core for each one)
 
 
 Used by adjacent scripts:
 
     screen_buffer_to_clipboard.sh
-    screen_buffer_to_stdout.sh
     screen_terminal_to_clipboard.sh
-    screen_terminal_to_stdout.sh
 "
 
 # used by usage() in lib/utils.sh
 # shellcheck disable=SC2034
-usage_args=""
+usage_args="[<files>]"
 
 help_usage "$@"
 
-num_args 0 "$@"
+#num_args 0 "$@"
 
 anonymize_perl_found=0
 anonymize_perl_found=0
@@ -58,6 +57,7 @@ if [ "$anonymize_perl_found" != 1 ] &&
     timestmap "WARNING: no anonymizers found in PATH, insecure, environment tokens may leak into the outputs"
 fi
 
+cat "$@" |
 if [ "$anonymize_perl_found" = 1 ]; then
     anonymize.pl --all
 else
