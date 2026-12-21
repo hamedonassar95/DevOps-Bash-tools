@@ -109,6 +109,11 @@ find_filepath(){
         result="$(
             # silence some \$PATH we might not have permission to read eg. /usr/sbin
             find "$dir" -maxdepth 2 -type f -iname "*${search_term}*" 2>/dev/null |
+            sed '
+                /\/\.[^\/]*$/d;
+                /\.swp$/d;
+                /#$/d;
+            ' |
             sort |
             head -n 1 || :
             # the sort here both ensures predictability as well as sorts '.bak.*' files lower
@@ -165,26 +170,38 @@ echo >&2
 timestamp "Outputting file and prompt template basenames in first line"
 timestamp "because these instruct the session names in AI Desktop agents"
 echo >&2
-timestamp "Replacing filenames in template"
+timestamp "Replacing environment variables and then filenames in template"
 
 echo >&2
 echo >&2
 
-{
+# this discards trailing blank lines
+completed_template="$(
+    echo "Session: ${template##*/} ${file_basenames[*]:-$PWD}"
+    echo
 
-echo "Session: ${file_basenames[*]} ${template##*/}"
-echo
-sed "s|<FILENAMES>|${quoted_filepaths[*]}|" "$template"
+    # efficient one-shot way to do all <ENV_VAR> replacements with contents of $VAR
+    perl -pe '
+        BEGIN { $filenames = shift @ARGV }
 
-} |
+        s{<ENV_([A-Za-z_][A-Za-z0-9_]*)>}{
+            exists $ENV{$1} ? $ENV{$1} : die "Missing environment variable: $1\n"
+        }gex;
 
-tee /dev/stderr |
+        s/<FILENAMES>/$filenames/;
+    ' -- "${quoted_filepaths[*]:-}" "$template"
+)"
 
-"$srcdir/../bin/copy_to_clipboard.sh"
+echo "$completed_template"
+
+# Don't copy a partial result to clipboard, only if we have completed the above successfully
+# as we now error out on <ENV_VAR> if $VAR is missing in the environment
+# <<< adds on trailing newline which is insignificant
+"$srcdir/../bin/copy_to_clipboard.sh" <<< "$completed_template"
 
 echo >&2
 echo >&2
 
 timestamp "AI prompt copied to clipboard for"
 timestamp "Template: $template"
-timestamp "Files: ${quoted_filepaths[*]}"
+timestamp "Files: ${quoted_filepaths[*]:-}"
