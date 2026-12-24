@@ -41,10 +41,12 @@ done
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Prints and clipboards an AI prompt from template for pasting straight into a desktop AI Agent
+Prints and clipboards an AI prompt from template for pasting straight into an AI Agent
 
-Injects full filepaths replacing <FILENAMES> and adds session name of file and template basenames
+Injects full filepaths replacing <FILENAMES> and adds session name of template and file(s)
 for clearer management in the session history
+
+Replaces any <ENV_NAME> placeholders with the contents of a corresponding \$NAME environment variable
 
 
 Searches for the fully qualified template and filename paths in \$PWD,
@@ -67,16 +69,22 @@ $(
 )
 
 
-Example:
+Examples:
 
     ${0##*/} travel korea
 
-    which resolves to the $srcdir/prompts/travel.md AI prompt template
-    and /Users/hari/github/knowledge/travel/south-korea.md from my Knowledge-Base local repo checkout
-    which gets injected into the template before it's copied into the clipboard
+        Resolves to the $srcdir/prompts/travel.md AI prompt template and
+        /Users/hari/github/knowledge/travel/south-korea.md from my Knowledge-Base local repo checkout
+        which gets injected into the template before it's copied into the clipboard for AI pasting
+
+    ${0##*/} push
+
+        Generates an AI prompt for pasting to an agent instructing it to generate the outgoing Git
+        push changeset for the current repo and review it according to the instructions at
+        https://github.com/HariSekhon/DevOps-Bash-tools/blob/master/ai/prompts/git_push_review.md
 
 
-See the HariSekhon/Knowledge-Base pages on AI and the best Desktop AI Agents I used this with:
+See the HariSekhon/Knowledge-Base pages on AI and the best AI Agents I used this with:
 
     https://github.com/HariSekhon/Knowledge-Base/blob/main/ai.md
 "
@@ -168,7 +176,7 @@ fi
 echo >&2
 
 timestamp "Outputting file and prompt template basenames in first line"
-timestamp "because these instruct the session names in AI Desktop agents"
+timestamp "because these instruct the session names in AI agents"
 echo >&2
 timestamp "Replacing environment variables and then filenames in template"
 
@@ -177,8 +185,29 @@ echo >&2
 
 # this discards trailing blank lines
 completed_template="$(
-    echo "Session: ${template##*/} ${file_basenames[*]:-$PWD}"
-    echo
+
+    # Strip template path and file extension to make session name shorter
+    # and more readable in AI chats pane
+    short_template=${template##*/}
+    short_template="${short_template%.*}"
+
+    # Shorten PWD to make session name shorter and more readable in AI chats pane
+    case "$PWD" in
+        "$HOME")   short_pwd="~" ;;
+        "$HOME"/*) short_pwd="~${PWD#"$HOME"}" ;;
+        *)         short_pwd="$PWD" ;;
+    esac
+
+    cat << EOF
+SESSION_NAME: $short_template ${file_basenames[*]:-$short_pwd}
+
+Set the current conversation's title to exactly the value of SESSION_NAME.
+Do not generate an alternative title or modify the supplied name.
+If you cannot rename the current session, explicitly report that limitation.
+
+Instructions for this chat:
+
+EOF
 
     # efficient one-shot way to do all <ENV_VAR> replacements with contents of $VAR
     perl -pe '

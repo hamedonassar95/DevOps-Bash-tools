@@ -1445,8 +1445,11 @@ See also [Knowledge Base notes for CI/CD](https://github.com/HariSekhon/Knowledg
 
 `ai/` and `ipaas/` directories:
 
-- `ai/prompts/` - reusable text prompts
-- `ai_prompt_template.sh` - prints and clipboards an AI prompt from template for pasting straight into a desktop AI Agent. Injects full filepaths replacing `<FILENAMES>` and adds session name of file and template basenames for clearer management in the session history
+- `ai/prompts/` - reusable AI prompt templates
+- `ai_prompt_template.sh` - prints and clipboards an AI prompt from template for pasting straight into an
+  [AI Agent](https://github.com/HariSekhon/Knowledge-Base/blob/main/ai-agents.md).
+  Injects full filepaths replacing `<FILENAMES>`, adds session name of template and file(s),
+  and replaces any `<ENV_NAME>` placeholders with the contents of the corresponding `$NAME` environment variable
 - `openai_api.sh` - queries the [OpenAI](https://openai.com/) (ChatGPT) API with authentication
 - `ollama_agents_installed.sh` - lists all installed AI Agents supported by Ollama. Returns the names that can be used by the Ollama launch command. Written to make it easy to pick an available one if the user doesn't specify which agent to use in adjacent scripts
 - `ollama_api.sh - queries the [Ollama](https://ollama.com/) API and pretty prints the JSON response
@@ -1763,7 +1766,8 @@ See also [Knowledge Base notes for MultiMedia](https://github.com/HariSekhon/Kno
 - `check_*.sh` - extensive collection of 60+ generalized tests
   - run against all my GitHub repos via [CI](https://harisekhon.github.io/CI-CD/)
   - `check_internet.sh` - useful, waits for internet connectivity before proceeding, multiple levels of checks on gateway, DNS, public IP and public domains
-    - I use in my [HariSekhon/Spotify-Playlists](https://github.com/HariSekhon/Spotify-Playlists) API downloads
+    - I use as a connection check latch before running network processes like downloads or my [HariSekhon/Spotify-Playlists](https://github.com/HariSekhon/Spotify-Playlists) API exports
+    - excellent when combined with `sleepuntil.sh` as I often set processes when out to start in the evening when I get back after verifying network connection
   - Programming language linting:
     - [Python](https://www.python.org/) (syntax, pep8, byte-compiling, reliance on asserts which can be disabled at runtime, except/pass etc.)
     - [Perl](https://www.perl.org/)
