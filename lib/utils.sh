@@ -390,6 +390,10 @@ is_golang_min_version(){
     local target_version="$1"
     local go_version
     go_version="$(go_version)"
+    # should not reach here under set -e, but leave as an extra safety check
+    if is_blank "$go_version"; then
+        die "ERROR: failed to determine Golang version"
+    fi
     is_min_version "$go_version" "$target_version"
 }
 is_go_min_version(){
@@ -1329,6 +1333,14 @@ check_yes(){
     fi
 }
 
+ask_yes(){
+    local question="$1"
+    local answer
+    question="${question%\?}"
+    read -r -p "$question? (y/N) " answer
+    check_yes "$answer"
+}
+
 is_alnum(){
     local arg="$1"
     [[ "$arg" =~ ^[[:alnum:]_]+$ ]]
@@ -1431,6 +1443,7 @@ parse_export_key_value(){
 # extremely poor performance on large 3MB json string from https://updates.jenkins.io/current/update-center.actual.json
 # seems to hang, not sure why yet, avoid and use a simpler test in that case
 is_blank(){
+    # XXX: expensive to pass large inputs - bash_profile_script.sh caught this
     local arg="${*:-}"
     arg="${arg##[[:space:]]}"
     arg="${arg%%[[:space:]]}"

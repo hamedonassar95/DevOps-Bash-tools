@@ -30,3 +30,11 @@ if [ -n "${AI_MODEL:-}" ]; then
     # uses the ollama_chat/ prefix to find Ollama for the model
     export OLLAMA_AIDER_MODEL="$OLLAMA_CHAT_MODEL"
 fi
+
+# stop all models
+ostop(){
+    ollama ps |
+    grep -v "NAME" |
+    awk '{print $1}' |
+    xargs -L1 --no-run-if-empty ollama stop
+}

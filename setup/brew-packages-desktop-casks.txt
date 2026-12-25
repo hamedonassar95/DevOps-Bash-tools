@@ -23,6 +23,7 @@ copilot-cli  # GitHub CoPilot AI coding agent
 cursor-cli  # terminal AI Coding Agent - see the Cursor page of HariSekhon/Knowledge-Base
 docker  # Containerization - see the Docker page of HariSekhon/Knowledge-Base
 #deepseek-harness  # AI Coding Agent - pointless, 0.2 in preview and Ollama doesn't pick up cask app, Ollama needs to install it itself via NPM. see the DeepSeek page of HariSekhon/Knowledge-Base
+disk-inventory-x  # discontinued, use one of the forks for macOS 27+
 #droid  # AI Coding Agent - requires a Factory.ai login just to use Ollama, urgh
 flux-app  # screen dimmer - see the Mac page of HariSekhon/Knowledge-Base
 #insomnia  # Kong Rest API testing client desktop app
@@ -45,6 +46,7 @@ intellij-idea-oss  # replaces intellij-idea-ce - best IDE IMO - see the IntelliJ
 jordanbaird-ice  # menu bar manager
 keepassxc
 keka
+mangodisk  # disk analyzer with block visualization
 minikube   # local Kubernetes
 #minishift  # discontinued local OpenShift 3.x; Homebrew cask removed. Use OpenShift Local (formerly CodeReady Containers)
 mistral-vibe-app  # AI chat and coding agent, Apple Silicon and macOS 13+ only - see the Mistral page of HariSekhon/Knowledge-Base
@@ -53,6 +55,7 @@ ollama-app  # AI manager - see the Ollama page of HariSekhon/Knowledge-Base
 #omnidisksweeper  # GUI disk space analysis
 #only-switch
 openclaw  # AI agent - see the OpenClaw page of HariSekhon/Knowledge-Base
+opendisk  # disk space analyzer, fast, light, nice diagram, easy keyboard navigation
 podman
 postman
 powershell

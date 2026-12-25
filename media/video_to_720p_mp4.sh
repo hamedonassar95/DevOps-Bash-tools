@@ -23,12 +23,13 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Converts one or more video files to 720p mp4 format using ffmpeg
+Downscales one or more video files to a new 720p mp4 using ffmpeg
 
-Useful to make good trade-off of quality vs size for social media sharing
+Useful to trade-off size vs quality for storage or social media sharing
 
-If the environment variable FORMAT_480 is set to any value, it will downscale it to 480p
-instead of 720p and adjust the naming accordingly
+
+If the environment variables FORMAT_480 or FORMAT_1080 are set to any value,
+will downscale it to 480p or 1080p instead of 720p and adjust the naming accordingly
 
 Names the generated files the same except with the file extension replaced with '.720p.mp4'
 
@@ -52,8 +53,12 @@ scriptname="${0##*/}"
 
 if [[ "$scriptname" =~ 480p ]]; then
     export FORMAT_480=1
-    usage_description="$(sed '/environment variable FORMAT_480\|instead of 720p/d' <<< "$usage_description")"
+    usage_description="$(sed '/environment variables FORMAT_480\|instead of 720p/d' <<< "$usage_description")"
     usage_description="${usage_description//720p/480p}"
+elif [[ "$scriptname" =~ 1080p ]]; then
+    export FORMAT_1080=1
+    usage_description="$(sed '/FORMAT_1080\|instead of 720p/d' <<< "$usage_description")"
+    usage_description="${usage_description//720p/1080p}"
 fi
 
 help_usage "$@"
@@ -79,6 +84,10 @@ if [ -n "${FORMAT_480:-}" ]; then
     format=480
     # -2 forces the auto-calculated width to be divisible by 2 to avoid breaking libx264
     scale="-2:$format"
+elif [ -n "${FORMAT_1080:-}" ]; then
+    format=1080
+    # -2 forces the auto-calculated width to be divisible by 2 to avoid breaking libx264
+    scale="-2:$format"
 fi
 
 time \
@@ -93,6 +102,10 @@ for filepath in "$@"; do
         # shellcheck disable=SC2016
         trap_cmd 'echo; echo "removing partially done file:"; rm -fv -- "$new_mp4_filepath"; untrap'
         timestamp "converting $filepath => $new_mp4_filepath"
+        # considered optimizing this to use GPU re-encoding by detecting what is available and adjusting
+        # the command, but there are trade offs in quality, compatibility and larger file size,
+        # working antagonistically to the purpose of downscaling,
+        # so leaving on CPU intensive software encoding for now
         time ffmpeg -i "$filepath" \
                     -loglevel "$FFMPEG_LOGLEVEL" \
                     -vf "scale=$scale" \

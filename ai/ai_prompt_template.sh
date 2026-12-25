@@ -82,6 +82,7 @@ Examples:
         Generates an AI prompt for pasting to an agent instructing it to generate the outgoing Git
         push changeset for the current repo and review it according to the instructions at
         https://github.com/HariSekhon/DevOps-Bash-tools/blob/master/ai/prompts/git_push_review.md
+        and fills in the local repo directory into the template from environment variable PWD
 
 
 See the HariSekhon/Knowledge-Base pages on AI and the best AI Agents I used this with:
@@ -197,12 +198,16 @@ completed_template="$(
         "$HOME"/*) short_pwd="~${PWD#"$HOME"}" ;;
         *)         short_pwd="$PWD" ;;
     esac
+    # make it even shorter by removing the ~/github or ~/git prefixes which are just wasted chars
+    short_pwd="${short_pwd#\~/github/}"
+    short_pwd="${short_pwd#\~/git/}"
 
     cat << EOF
-SESSION_NAME: $short_template ${file_basenames[*]:-$short_pwd}
+SESSION_NAME="$short_template ${file_basenames[*]:-$short_pwd}"
 
 Set the current conversation's title to exactly the value of SESSION_NAME.
-Do not generate an alternative title or modify the supplied name.
+You can use an increment of ' #<number>' if the session name is already taken.
+Do not generate any other alternative title or modify the supplied name in any other way.
 If you cannot rename the current session, explicitly report that limitation.
 
 Instructions for this chat:

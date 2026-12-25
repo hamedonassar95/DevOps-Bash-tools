@@ -123,6 +123,7 @@ alias ghw='github_workflows'
 alias wf='cd $(git_root)/.github/workflows/'
 alias ggrep="git grep"
 alias gfr='git_foreach_repo.sh'
+alias cgfr='GIT_BASE_DIR=~/github/clean git_foreach_repo.sh'
 alias gfrur='git_foreach_repo_update_readme.sh'
 alias gfrrra='git_foreach_repo_replace_readme_actions.sh'
 alias remotes='git remote -v'
@@ -557,7 +558,8 @@ stq(){
 # shellcheck disable=SC2120
 pull(){
     # shellcheck disable=SC2166
-    if [ "$PWD" = "$HOME/github" ]; then
+    if [ "$PWD" = "$HOME/github" ] ||
+       [ "$PWD" = "$HOME/github/clean" ]; then
         for x in *; do
             [ -d "$x/.git" ] || continue
             # get last character of string - don't pull blah2, as I use them as clean checkouts
@@ -605,7 +607,9 @@ git_pull(){
     echo
     git pull --no-edit "$@"
     echo
-    git submodule update --init --recursive
+    if ! [[ "$PWD" =~ "$HOME/github/clean" ]]; then
+        git submodule update --init --recursive
+    fi
     echo
 }
 

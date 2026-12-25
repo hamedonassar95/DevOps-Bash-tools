@@ -336,6 +336,8 @@ Top-level `.bashrc` and `.bash.d/` directory:
 
 - `login.sh` - logs to major Cloud platforms if their credentials are found in the environment, CLIs such as AWS, GCP, Azure, GitHub... Docker registries: DockerHub, GHCR, ECR, GCR, GAR, ACR, Gitlab, Quay...
 - `anonymize.sh` - runs both of my Anonymizers from [DevOps-Python-tools](https://github.com/HariSekhon/DevOps-Python-tools) and [DevOps-Perl-tools](https://github.com/HariSekhon/DevOps-Perl-tools) against the text input stream from stdin or given file(s)
+- `bash_profile_bashrc.sh` - dumps a trace of the `.bash_profile`, `.bashrc` and all related shell startup costs to a given file. Useful to find out why spawning new bash shells gets slow
+- `bash_profile_script.sh` - profiles the execution time of each command in a given bash script. Lists the Top 20 most expensive commands or function calls at the end
 - `clean_caches.sh` - cleans out OS package and programming language caches - useful to save space or reduce Docker image size
 - `command_return_to_current_window.sh` - runs a Mac or Linux command that opens a window and then switches back to the original foreground window
 - `crypto_dice_rolls.sh` - generates 100 random dice rolls to test a new crypto hardware wallet's fidelity (do not use this for your real crypto seed as your machine could be infected with malware which steals your seed phrase)
@@ -401,6 +403,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `ssl_get_cert.sh` - gets a remote `host:port` server's SSL cert in a format you can pipe, save and use locally, for example in Java truststores
 - `ssl_verify_cert.sh` - verifies a remote SSL certificate (battle tested more feature-rich version `check_ssl_cert.pl` exists in the [Advanced Nagios Plugins](https://github.com/HariSekhon/Nagios-Plugins) repo)
 - `ssl_verify_cert_by_ip.sh` - verifies SSL certificates on specific IP addresses, useful to test SSL source addresses for CDNs, such as Cloudflare Proxied sources before enabling SSL Full-Strict Mode for end-to-end, or Kubernetes ingresses (see also `curl_k8s_ingress.sh`)
+- `string_replace_in_git_files.sh` - replaces a string in all Git files which have it. Must be run inside a Git repo and only edits unmodified Git tracked files for safety. Useful to fix something in many files at once such as a header, URL or function call
 - `text_filter_ending_substrings.sh` - for a given patterns file of substring endings, print all lines that match in the following files. Uses awk to safely handle all characters as literals, unlike grep, while also maintaining end anchoring which you cannot do using `grep -F`. Optimized awk code uses a bucketing hash for performance to not attempt matching lines which are shorter than patterns, reducing the number of match attempts
 - `tmux_buffer_to_stdout.sh` - dumps the Tmux copy mode buffer content to stdout. First use the standard `Ctrl-B + [` mode to select the text to copy into the Tmux copy buffer. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout
 - `tmux_buffer_to_clipboard.sh` - dumps the Tmux copy mode buffer content to clipboard for debug paste sharing. First use the standard `Ctrl-B + [` mode to select the text to copy into the Tmux copy buffer. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to clipboard
@@ -1533,8 +1536,11 @@ See also [Knowledge Base notes for CI/CD](https://github.com/HariSekhon/Knowledg
 - `transmission_session_id.sh` - sends a Transmission RPC request to initate a session and returns a validated session ID to use in subsequent requests
 - `tansmission_rpc.sh` - sends a Transmission RPC request after first generating or reusing a session ID via `transmission_session_id.sh`
 - `transmission_rpc_auth.sh` - sends a Transmission RPC request, adding basic HTTP authentication if authentication credential environment variables are set
-- `transmission_large_torrents.sh` - uses Transmission RPC to find torrents that will download more than N GB (default: 3 GB)
-- `transmission_delete_torrents.sh` - deletes given Transmission torrents by their transmission IDs including their data
+- `transmission_remote.sh` - runs transmission-remote CLI while handling URL and auto-adding authentication from environment. Unifies handling for adjacent scripts
+- `transmission_torrents.sh` - finds Transmission torrents by name regex match
+- `transmission_large_torrents.sh` - finds Transmission torrents that will download more than N GB (default: 3 GB) using Transmission RPC (`transmission_rpc.sh`)
+- `transmission_delete_torrents.sh` - deletes Transmission torrents selected by name regex match after review and prompting for confirmation
+- `transmission_delete_torrents_by_id.sh` - deletes given Transmission torrents by their transmission IDs including their data
 - `wordpress.sh` - boots Wordpress in docker with a MySQL backend, and increases the upload_max_filesize to be able to restore a real world sized export backup
 - `wordpress_api.sh` - queries the Wordpress API with authentication
 - `wordpress_posts_without_category_tags.sh` - checks posts (articles) for categories without corresponding tags and prints the posts and their missing tags
@@ -1658,10 +1664,12 @@ Each of these three scripts creates an animated Git from running terminal comman
 - `youtube_download_channel.sh` - downloads all videos from a given YouTube channel using yt-dlp
 - `youtube_download_queue_add.sh` - add YouTube or other supported social media URLs for the related adjacent scripts to a durable local queue for parallel recoverable download processing, thereby avoiding throttling errors from too many parallel instant downloads
 - `youtube_download_queue_process.sh` - takes the next item from the download queue and calls `youtube_download_video.sh` on it
-- `video_to_720p_mp4` - converts one or more video files to 720p mp4 format using ffmpeg. Useful to make good trade-off of quality vs size for social media sharing
-- `video_to_480p_mp4` - symlink to above script converts to 480p mp4 format
+- `video_to_720p_mp4.sh` - downscales one or more video files to a new 720p mp4 using ffmpeg. Useful to trade-off size vs quality for storage or social media sharing
+- `video_to_1080p_mp4.sh` - symlink to `video_to_720p_mp4.sh`, converts to 1080p mp4 format when called by this name
+- `video_to_480p_mp4.sh` - symlink to `video_to_720p_mp4.sh`, converts to 480p mp4 format when called by this name
 - `video_reencode_aac_audio.sh` - converts one or more video files to use the more compatible AAC audio format using ffmpeg. Necessary to upload to social media sites like X that don't accept audio formats like Opus (used in YouTube videos)
 - `vidopen.sh` - opens the given video file using whatever available tool is found on Linux or Mac
+- `video_resolution.sh` - prints resolution and size of given video files. See the Resolution and Downscaling sections of the HariSekhon/Knowledge-Base [Video](https://github.com/HariSekhon/Knowledge-Base/blob/main/video.md) page
 
 See also [Knowledge Base notes for MultiMedia](https://github.com/HariSekhon/Knowledge-Base/blob/main/multimedia.md).
 

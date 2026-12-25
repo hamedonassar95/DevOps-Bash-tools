@@ -2,13 +2,14 @@
 #  vim:ts=4:sts=4:sw=4:et
 #
 #  Author: Hari Sekhon
-#  Date: 2026-12-03 02:18:22 +0800 (Thu, 03 Dec 2026)
+#  Date: 2026-12-24 13:45:24 +0700 (Thu, 24 Dec 2026)
 #
 #  https://github.com/HariSekhon/DevOps-Bash-tools
 #
 #  License: see accompanying Hari Sekhon LICENSE file
 #
-#  If you're using my code you're welcome to connect with me on LinkedIn and optionally send me feedback
+#  If you're using my code you're welcome to connect with me on LinkedIn
+#  and optionally send me feedback
 #
 #  https://www.linkedin.com/in/HariSekhon
 #
@@ -22,30 +23,46 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Deletes given Transmission torrents by their transmission IDs including their data
+Deletes Transmission torrents selected by name regex match after review and prompting for confirmation
 
-Uses transmission-client
+Regex matching is case insensitive
+
+
+Uses adjacent scripts (see their --help):
+
+    transmission_torrents.sh    handles getting torrents and filtering them by name regex match
+
+    transmission_remote.sh      handles binary check, URL and authentication
 "
 
 # used by usage() in lib/utils.sh
 # shellcheck disable=SC2034
-usage_args="<torrent_id> [<torrent_id_2> <torrent_id_3> ...]"
+usage_args="<name_regex>"
 
 help_usage "$@"
 
-min_args 1 "$@"
+num_args 1 "$@"
 
-export TRANSMISSION_URL="${TRANSMISSION_URL:-http://localhost:9091/transmission}"
+name_regex="$1"
 
-transmission_args=()
-if ! is_blank "${TRANSMISSION_USERNAME:-}" &&
-   ! is_blank "${TRANSMISSION_PASSWORD:-}"; then
-    transmission_args+=(-n "$TRANSMISSION_USERNAME:$TRANSMISSION_PASSWORD")
+torrents="$("$srcdir/transmission_torrents.sh" "$name_regex")"
+
+if [ -z "$torrents" ]; then
+    # printed in transmission_torrents.sh now
+    #timestamp "No Transmission Torrents found matching: $name_regex"
+    exit 0
 fi
 
-for torrent_id; do
-    timestamp "Deleting Transmission torrent with ID: $torrent_id"
-    # -n user:pass must come before actions otherwise I got a 401 Unauthorized error
-    transmission-remote "$TRANSMISSION_URL" "${transmission_args[@]}" --torrent "$torrent_id" --remove-and-delete
-done
-timestamp "Transmission torrents deleted"
+timestamp "Torrents Matching '$name_regex':"
+echo >&2
+echo "$torrents"
+echo >&2
+
+# extract torrent IDs
+ids="$(awk '/^[[:space:]]*[[:digit:]]+[[:space:]]/ { print $1 }' <<< "$torrents")"
+
+ask_yes "Delete these Transmission Torrents AND their downloaded files"
+
+# want splitting
+# shellcheck disable=SC2086
+"$srcdir/transmission_delete_torrents_by_id.sh" $ids
