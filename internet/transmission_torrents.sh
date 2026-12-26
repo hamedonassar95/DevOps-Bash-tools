@@ -37,7 +37,7 @@ Uses adjacent script transmission_remote.sh to handle binary check, URL and auth
 
 # used by usage() in lib/utils.sh
 # shellcheck disable=SC2034
-usage_args="<name_regex>"
+usage_args="[<name_regex>]"
 
 help_usage "$@"
 
@@ -73,7 +73,7 @@ fi
 # capture the list first so daemon/auth failures propagate via die,
 # as grep's exit 1 on no match is a legitimate empty result
 torrent_list="$("$srcdir/transmission_remote.sh" ${id_list:+-t "$id_list"} --list)" ||
-    die "ERROR: failed to get Transmission torrent list"
+die "ERROR: failed to get Transmission torrent list"
 
 torrents="$(grep -E '^[[:space:]]*[[:digit:]]+[[:space:]]' <<< "$torrent_list" || :)"
 
@@ -89,5 +89,6 @@ if is_blank "$name_regex"; then
 else
     timestamp "Found $count torrent(s) matching regex: $name_regex"
 fi
+
 echo >&2
 echo "$torrents"
