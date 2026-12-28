@@ -88,7 +88,7 @@ git_repo_name_lowercase(){
 }
 
 git_root(){
-    git rev-parse --show-toplevel
+    git rev-parse --show-toplevel || die "ERROR: failed to determine Git root"
 }
 
 git_root_basedir(){
@@ -146,16 +146,20 @@ is_git_hashref_short(){
 }
 
 git_commit_short_sha(){
-    git rev-parse --short HEAD
+    git rev-parse --short HEAD || die "ERROR: failed to find latest Git commit short sha, is $PWD a Git repo?"
 }
 
 current_branch(){
-    git rev-parse --abbrev-ref HEAD
+    git rev-parse --abbrev-ref HEAD || die "ERROR: failed to find current branch, is $PWD a Git repo?"
 }
 
 default_branch(){
-    git remote show origin |
-    sed -n '/HEAD branch/ s/.\+:[[:space:]]\+//p'
+    #git remote show origin |
+    #sed -n '/HEAD branch/ s/.\+:[[:space:]]\+//p' ||
+    # much faster
+    git symbolic-ref --short refs/remotes/origin/HEAD |
+    sed 's|^origin/||' ||
+    die "ERROR: failed to determine default branch - is $PWD in a Git repo?"
 }
 
 allbranches(){

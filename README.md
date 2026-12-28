@@ -346,6 +346,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
   the exact same checksum for safety. Prompts to delete per file. To auto-accept deletions, do
   `yes | delete_duplicate_files.sh`. This is a fast way of cleaning up your `~/Downloads` directory and can be put your
   user crontab
+- `desktop_notify.sh` - sends a desktop notification in a portable way by detecting the operating system and calling the right notifier. Only supports macOS at this time
 - `diff_line_threshold.sh` - compares two files vs a line count diff threshold to determine if they are radically different. Used to avoid overwriting files which are not mere updates but completely different files
 - `disk_speed_read_sequential_dd.sh` - runs a sequential read speed test from the given file using dd and bypassing filesystem cache for a more accurate test
 - `disk_speed_read_random_dd.sh` - runs a random I/O read speed test from the given file using dd and bypassing filesystem cache for a more accurate test
@@ -373,7 +374,6 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `linux_distro_versions.sh` - quickly returns the list of major versions for a given Linux distro
 - `linux_command_return_to_current_window.sh` - runs a Linux command that opens a window and then switches back to the original foreground window
 - `lockdir.sh` - creates a portable atomic lock using a given directory. Useful for a script to prevent two instances from running at the same time to avoid either data corruption or API rate limits. If you're on Linux you should use `flock` if available for its enhanced kernel integration
-- `mac_command_return_to_current_window.sh` - runs a Mac command that opens a window and then switches back to the original foreground window
 - `mv.sh` - moves directory trees resumably and removes the source files as they're copied over. Useful to migrate data from one disk to another, optionally with checksums. Uses rsync and shows the overall % of files transferred and the MB/s data transfer rate
 - `network_gateway.sh` - get the network gateway IP address on Linux or Mac
 - `network_randomize_mac_address.sh` - assigns a new random mac address to your network interface
@@ -428,26 +428,25 @@ and [Mac](https://github.com/HariSekhon/Knowledge-Base/blob/main/mac.md).
 
 Mac automation scripts to automate the Mac UI and settings
 
-`bin/` directory:
+`mac/` directory:
 
-- `emptytrash.sh` - empties the Trash portably on Linux and Mac. On Mac, combine with a post-run of `mac_delete_local_snapshots.sh` to ensure space is reclaimed
+- `macnotify.sh` - generates a macOS Desktop temporary pop-up notification in the top right corner. Useful to call from scripts to notify you of actions such as a scheduled backup run or awaiting a user input such as verifying a Git commit review or Git push review
 - `mac_diff_settings.sh` - takes before and after snapshots of UI setting changes and diffs them to make it easy to find `defaults` keys to add to `setup/mac_settings.sh` to save settings
 - `mac_restore_file.sh` - checks all the backup mount points for the latest backup that has a given file and then restores it
 - `mac_backup_du_in_progress.sh` - find large files in the currently in-progress Time Machine backup to find out what is taking so long and racking up so many more GB of changes than you expect. This helps discover large but unnecessary files that you might want to exclude using the adjacent script `mac_backup_exclude_paths.sh`
 - `mac_backup_exclude_paths.sh` - excludes many common large caches, docker and VM paths from macOS Time Machine backups
 - `mac_backup_find_excluded_paths.sh` - does a deep search for macOS Time Machine excluded backup paths on file/folder attributes. See [HariSekhon/Knowledge-Base Mac page](https://github.com/HariSekhon/Knowledge-Base/blob/main/mac.md#time-machine) for why
+- `mac_charging.sh` - checks if the Mac is charging. Requires Charging to be Yes, and Wattage to be 45W+ otherwise exits with an error. See also the [HariSekhon/Hammerspoon](https://github.com/HariSekhon/Hammerspoon) automated monitoring with desktop notifications
+- `mac_charging_stats.sh` - outputs the Mac charging status and charging Watts, used by `mac_charging.sh` above
 - `mac_command_return_to_current_window.sh` - runs a Mac command that opens a window and then switches back to the original foreground window
 - `mac_find_intel_apps.sh` - finds Intel-based apps that will not work in macOS 28 onwards due to the removal of the Rosetta translation layer
+- `mac_gif_preview.sh` - opens Gif in the Mac Finder file viewer preview because the Preview app doesn't show the animation
 - `mac_rmdir.sh` - safely delete a directory on Mac only if it is empty of actual data, by first removing macOS hidden metadata files and dirs such as `.fseventsd/`, `.Spotlight-V100/` and `.DS_Store` - straight `rmdir` fails otherwise
 - `mac_iso_to_usb.sh` - converts a given ISO file to a USB bootable image and burns it onto a given or detected inserted USB drive
 - `mac_ramdisk.sh` - creates a mac ramdisk of given MB size. Useful for performance, or even testing disk write scripts such as `disk_speed_write_*.sh` without wearing out your SSD
 - `mac_delete_local_snapshots.sh` - deletes local macOS snapshots to free up disk space. When there is a substantial discrepancy between what the `df -h` command and the Finder UI shows, this is often the cause. Recommended to first run `emptytrash.sh`
 - `mac_terminal_to_stdout.sh` - dumps the macOS Terminal frontmost window contents to stdout. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before sending to stdout
 - `mac_terminal_to_clipboard.sh` - dumps the mac Terminal frontmost window contents to the clipboard for debug paste sharing. Anonymizes sensitive contents like FQDNs, IPs, API Keys and Tokens before copying to clipboard
-- `copy_to_clipboard.sh` - copies stdin or string arg to system clipboard on Linux or Mac
-- `paste_from_clipboard.sh` - pastes from system clipboard to stdout on Linux or Mac
-- `paste_from_clipboard_upon_changes.sh` - pastes from system clipboard to stdout on Linux or Mac whenever the clipboard changes
-- `paste_diff_settings.sh` - takes snapshots of before and after clipboard changes and diffs them to show config changes. Useful to figure out how to backport UI generated changes that are exportable to a global Config-as-Code such as in Jenkins JCasC
 
 `applescript/` directory:
 
@@ -1157,6 +1156,7 @@ See also [Knowledge Base notes for Hadoop](https://github.com/HariSekhon/Knowled
   - `github_user_repos_forks.sh` - fetches the total number of forks for all original source public repos for a given user
   - `github_user_repos_count.sh` - fetches the total number of original source public repos for a given username
   - `github_user_followers.sh` - fetches the number of followers for a given username
+  - `github_link.sh` - quick prints the GitHub URL to a file or directory in the path by finding its repo under ~/git or ~/github and then constructing the URL to it from the repo remote GitHub origin, printing and copying it to clipboard for fast pasting
   - `github_url_to_raw_url.sh` - converts a given GitHub file URL to the raw content URL for other scripts to pull the raw code or markdown. If a local filename is passed then extracts the first GitHub file URL from its contents
   - `github_url_clipboard.sh` - copies a GitHub URL file's contents to the system clipboard, converting the URL to a raw GitHub content URL where necessary using `github_url_to_raw_url.sh`
 - `gitlab/*.sh` - [GitLab](https://gitlab.com/) API scripts:
@@ -1201,6 +1201,7 @@ Maintain your Git `README.md` and similar Markdown documentation well.
 - `markdown/*`:
   - `kb_page.sh` - quick prints the named [HariSekhon/Knowledge-Base](https://github.com/HariSekhon/Knowledge-Base) page and copies it to clipboard for fast pasting. Combine with the adjacent script `github_url_to_raw_url.sh` to extract the raw code or markdown URL contents
   - `kb_oneliner.sh` - runs a given executable program or script with `--help`, captures the help output up to the first double blank lines, and then compacts it into a markdown one liner item which can be added to a list, and both prints and copies that straight into the system clipboard for fast pasting for convenience
+  - `github_markdown_link.sh` - quick prints the markdown link to a GitHub file or directory by finding its repo under ~/git or ~/github and then constructing the URL to it from the repo remote GitHub origin, printing and copying it to clipboard for fast pasting
   - `markdown_extract_block.sh` - extracts the given markdown block number of given type from a markdown file, URL or stdin
   - `markdown_extract_blocks_of_type.sh` - extracts all the blocks of a given type from a given markdown page, URL or stdin. Useful to find the indexes of a given reference block to use in scripts that pull the latest information from my [HariSekhon/Knowledge-Base](https://github.com/HariSekhon/Knowledge-Base) repo, or piece together a script by extracting all the code blocks without the surrounding markdown
   - `markdown_generate_index.sh` - generates a markdown index list from the headings in a given markdown file such as `README.md`

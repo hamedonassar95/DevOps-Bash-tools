@@ -24,9 +24,14 @@ srcdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034,SC2154
 usage_description="
-Generates a temporary pop-up notification on macOS in the top right corner
+Generates a macOS Desktop temporary pop-up notification in the top right corner
+
+Useful to call from scripts to notify you of actions such as a scheduled backup run or
+awaiting a user input such as verifying a Git commit review or Git push review
+
 
 If not dismissed this persists in Notification Center until cleared
+
 
 See the HariSekhon/Knowledge-Base page on Mac for more details
 on the different types of desktop notifications and alerts that can be done
