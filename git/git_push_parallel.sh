@@ -35,7 +35,7 @@ See my original multi-origin trick in HariSekhon/Knowledge-Base's Git page:
 
 # used by usage() in lib/utils.sh
 # shellcheck disable=SC2034
-usage_args="[<remotes>]"
+usage_args="[<remotes> -- <git_args>]"
 
 help_usage "$@"
 
@@ -46,15 +46,30 @@ remotes="$remotes_all"
 if [ $# -gt 0 ]; then
     remotes=""
     for arg; do
+        if [ "$arg" == "--" ]; then
+            shift || :
+            break
+        fi
         if ! grep -Fxq "$arg" <<< "$remotes_all"; then
             die "Invalid remote given, not found in list of local repo's remotes: $arg"
         fi
         remotes+=" $arg"
+        shift || :
     done
+fi
+
+if [ -z "$remotes" ]; then
+    remotes="$remotes_all"
 fi
 
 # deduplicate remotes in case CLI given args contain dups
 remotes="$(tr '[:space:]' '\n' <<< "$remotes" | sort -u | tr '\n' ' ')"
+
+# quote git args safely for inclusion in the parallel command string below
+git_args_str=""
+if [ $# -gt 0 ]; then
+    printf -v git_args_str '%q ' "$@"
+fi
 
 timestamp "Parallel Git Push to Remotes: $remotes"
 echo
@@ -64,10 +79,10 @@ echo
 parallel \
     --tagstring '[{1}]' \
     --halt never \
-    '
-        git push {}
-        #printf "%s  Push Completed: %s\n" "$(date "+%F %T")" "{}"
-    ' \
+    "
+        git push {} $git_args_str
+        #printf '%s  Push Completed: %s\n' \"$(date "+%F %T")\" '{}'
+    " \
     ::: $remotes ||
 {
     echo

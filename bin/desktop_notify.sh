@@ -26,12 +26,13 @@ usage_description="
 Sends a desktop notification in a portable way by detecting the operating system
 and calling the right notifier
 
-Only supports macOS at this time
+Supports Linux and macOS
 
 
-Uses adjacent script:
+Uses adjacent scripts:
 
-    ../applescript/macnotify.sh
+    ../mac/mac_notify.sh
+    ../bin/linux_notify.sh
 "
 
 # used by usage() in lib/utils.sh
@@ -45,5 +46,10 @@ max_args 3 "$@"
 
 if is_mac; then
     timestamp "OS is macOS, sending desktop notification"
-    "$srcdir/../applescript/macnotify.sh" "$@"
+    "$srcdir/../mac/mac_notify.sh" "$@"
+elif is_linux; then
+    timestamp "OS is Linux, sending desktop notification"
+    "$srcdir/linux_notify.sh" "$@"
+else
+    die "OS not supported: $(uname)"
 fi

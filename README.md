@@ -346,7 +346,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
   the exact same checksum for safety. Prompts to delete per file. To auto-accept deletions, do
   `yes | delete_duplicate_files.sh`. This is a fast way of cleaning up your `~/Downloads` directory and can be put your
   user crontab
-- `desktop_notify.sh` - sends a desktop notification in a portable way by detecting the operating system and calling the right notifier. Only supports macOS at this time
+- `desktop_notify.sh` - sends a desktop notification in a portable way on Linux or Mac by detecting the operating system and calling the right notifier
 - `diff_line_threshold.sh` - compares two files vs a line count diff threshold to determine if they are radically different. Used to avoid overwriting files which are not mere updates but completely different files
 - `disk_speed_read_sequential_dd.sh` - runs a sequential read speed test from the given file using dd and bypassing filesystem cache for a more accurate test
 - `disk_speed_read_random_dd.sh` - runs a random I/O read speed test from the given file using dd and bypassing filesystem cache for a more accurate test
@@ -373,6 +373,7 @@ Top-level `.bashrc` and `.bash.d/` directory:
 - `ldap_user_recurse.sh` / `ldap_group_recurse.sh` - recurse Active Directory LDAP users upwards to find all parent groups, or groups downwards to find all nested users (useful for debugging LDAP integration and group-based permissions)
 - `linux_distro_versions.sh` - quickly returns the list of major versions for a given Linux distro
 - `linux_command_return_to_current_window.sh` - runs a Linux command that opens a window and then switches back to the original foreground window
+- `linux_notify.sh` - sends a desktop notification on Linux. Tested on Gnome, KDE Plasma and Xfce4
 - `lockdir.sh` - creates a portable atomic lock using a given directory. Useful for a script to prevent two instances from running at the same time to avoid either data corruption or API rate limits. If you're on Linux you should use `flock` if available for its enhanced kernel integration
 - `mv.sh` - moves directory trees resumably and removes the source files as they're copied over. Useful to migrate data from one disk to another, optionally with checksums. Uses rsync and shows the overall % of files transferred and the MB/s data transfer rate
 - `network_gateway.sh` - get the network gateway IP address on Linux or Mac
@@ -430,7 +431,8 @@ Mac automation scripts to automate the Mac UI and settings
 
 `mac/` directory:
 
-- `macnotify.sh` - generates a macOS Desktop temporary pop-up notification in the top right corner. Useful to call from scripts to notify you of actions such as a scheduled backup run or awaiting a user input such as verifying a Git commit review or Git push review
+- `mac_notify.sh` - generates a macOS Desktop temporary pop-up notification in the top right corner. Useful to call from scripts to notify you of actions such as a scheduled backup run or awaiting a user input such as verifying a Git commit review or Git push review
+- `mac_alert.sh` - generates a persistent macOS pop-up alert in the middle of the screen that requires clicking OK to dismiss
 - `mac_diff_settings.sh` - takes before and after snapshots of UI setting changes and diffs them to make it easy to find `defaults` keys to add to `setup/mac_settings.sh` to save settings
 - `mac_restore_file.sh` - checks all the backup mount points for the latest backup that has a given file and then restores it
 - `mac_backup_du_in_progress.sh` - find large files in the currently in-progress Time Machine backup to find out what is taking so long and racking up so many more GB of changes than you expect. This helps discover large but unnecessary files that you might want to exclude using the adjacent script `mac_backup_exclude_paths.sh`

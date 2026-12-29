@@ -42,9 +42,7 @@ help_usage "$@"
 
 min_args 1 "$@"
 
-if ! is_mac; then
-    die "ERROR: only supported on Mac"
-fi
+mac_only
 
 current="$("$srcdir/../applescript/get_frontmost_process.applescript")"
 
